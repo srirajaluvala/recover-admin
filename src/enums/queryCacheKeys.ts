@@ -1,3 +1,3 @@
-export enum ProductQueryKeys {
+export enum QueryCacheKeys {
     PRODUCTS_LIST = "products"
 }

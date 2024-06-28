@@ -1,12 +1,12 @@
 import { UseMutationOptions, UseQueryOptions } from "@tanstack/react-query";
 import { deserialize, serialize } from "serializr";
+import { QueryCacheKeys } from "../../enums/queryCacheKeys";
 import axiosInstance from "../../interceptor/axiosInstance";
-import { ProductQueryKeys } from "./productQuery.keys";
 export class Product{}
 
 export const ProductService = () => {
     const fetchProductsQuery = (page?: number): UseQueryOptions<Product[], Error, Product[]> => ({
-        queryKey: [ProductQueryKeys.PRODUCTS_LIST, page],
+        queryKey: [QueryCacheKeys.PRODUCTS_LIST, page],
         queryFn: async() => {
             const response = await axiosInstance.get("https://dummyjson.com/products", {
                 params: page
@@ -24,12 +24,12 @@ export const ProductService = () => {
             const data = deserialize(Product, response.data["product"]);
             return data;
         },
-        mutationKey: [ProductQueryKeys.PRODUCTS_LIST]
+        mutationKey: [QueryCacheKeys.PRODUCTS_LIST]
     })
     
     const deleteProductQuery: UseMutationOptions<Product, Error, Product> = ({
         mutationFn: async(newProduct: Product) => await axiosInstance.delete("https://dummyjson.com/product/"+newProduct),
-        mutationKey: [ProductQueryKeys.PRODUCTS_LIST]
+        mutationKey: [QueryCacheKeys.PRODUCTS_LIST]
     })
 
     const addProductQuery: UseMutationOptions<Product, Error, Product> = ({
@@ -40,7 +40,7 @@ export const ProductService = () => {
             });
             return _newProduct;
         },
-        mutationKey: [ProductQueryKeys.PRODUCTS_LIST],
+        mutationKey: [QueryCacheKeys.PRODUCTS_LIST],
     })
 
     return{
