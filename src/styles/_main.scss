@@ -1,12 +1,14 @@
 @import "variables";
 @import "helpers";
 @import "@antOverrides";
+@import url('https://fonts.googleapis.com/css2?family=Golos+Text:wght@400..900&display=swap');
 
 /* General component styles */
 body {
   background-color: #FFFFFF;
-  color: $primary-black;
 }
+
+
 
 body,
 h1,
@@ -16,7 +18,7 @@ h4,
 h5,
 button,
 input {
-  font-family: 'Roboto', sans-serif !important;
+  font-family: "Golos Text", sans-serif!important;
 }
 
 

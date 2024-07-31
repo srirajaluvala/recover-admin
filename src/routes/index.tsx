@@ -30,6 +30,7 @@ const AppRouter = () => {
       <BrowserRouter>
         <Routes>
           {routes?.map((route, index) => {
+            
             return (
               <Route key={index} path={route?.path} element={route?.component}>
                 {route.children &&

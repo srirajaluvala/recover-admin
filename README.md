@@ -1,4 +1,4 @@
-#React/Typescript/Antd boilerplate
+#React/Typescript/Antd vrfi-ecom-staffing
 
 In the project directory, you can run:
 
