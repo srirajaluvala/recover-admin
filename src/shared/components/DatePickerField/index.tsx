@@ -1,46 +1,71 @@
 import React from "react";
-import {
-  DatePicker as AntDatePicker,
-  DatePickerProps as AntDatePickerProps
-} from "antd";
+import { ControllerRenderProps, FieldValues, useController } from "react-hook-form";
+import { DatePicker as AntdDatePicker, DatePickerProps as AntdDatePickerBaseProps } from "antd";
 import styles from "./datePickerField.module.scss";
-import { ErrorMessage, Field, useField } from "formik";
+import dayjs from "dayjs";
+import { InputStatus } from "../../../enums/inputStatus.enum";
 import Error from "../Error";
-import { SharedComponentsConstants } from "../../../constants/sharedComponents";
 
-interface DatePickerProps {
-  name: string;
-  title?: string;
-}
-
-const DatePicker = ({
-  title,
-  ...props
-}: DatePickerProps & AntDatePickerProps) => {
-  return (
-    <div className={styles["datepicker-field"]}>
-      {title && <div className={styles["dropdown-field__title"]}>{title}</div>}
-      <AntDatePicker {...props} />
-    </div>
-  );
+type AntdDatePickerProps = Omit<AntdDatePickerBaseProps, "value" | "onChange"> & {
+  value?: dayjs.Dayjs | null;
+  onChange?: (date: dayjs.Dayjs | null, dateString: string) => void;
 };
 
-const DatePickerWithFormik = (props: DatePickerProps & AntDatePickerProps) => {
-  const [, , { setValue }] = useField(props.name);
+export interface DatePickerComponentProps extends AntdDatePickerProps {
+  label?: string;
+  name: string;
+  placeholder?: string;
+  required?: boolean;
+  customOnChange?: (
+    event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement> | dayjs.Dayjs | null,
+    field: ControllerRenderProps<FieldValues, string>
+  ) => void;
+  format?: string;
+}
 
-  const handleChange: AntDatePickerProps["onChange"] = (date) =>
-    setValue(date?.format(SharedComponentsConstants.DATE_FORMAT));
+const DatePicker: React.FC<DatePickerComponentProps> = ({
+  name,
+  label,
+  required,
+  customOnChange,
+  value: propValue,
+  format = "YYYY-MM-DD",
+  ...props
+}) => {
+  const { field, fieldState } = useController({
+    name
+  });
+
+  const dateValue = propValue !== undefined ? propValue : field.value;
+
+  const value = dateValue ? dayjs(dateValue, format, true) : null;
+
+  const { onChange, value: fieldValue, ...restField } = field;
+
+  const handleOnChange = (date: dayjs.Dayjs | null, dateString: string) => {
+    field.onChange(dateString);
+    if (customOnChange) {
+      customOnChange(date, field);
+    }
+  };
 
   return (
     <>
-      <Field component={DatePicker} onChange={handleChange} {...props} />
-      <ErrorMessage name={props.name}>
-        {(message) => <Error message={message} />}
-      </ErrorMessage>
+      <div className={styles.datePickerWrapper}>
+        <AntdDatePicker
+          className={styles.datePicker}
+          value={value}
+          onChange={handleOnChange}
+          format={format}
+          status={fieldState?.invalid ? InputStatus.ERROR : undefined}
+          {...props}
+          {...restField}
+        />
+      </div>
+      <Error message={fieldState?.error?.message ?? ""} />
     </>
   );
 };
 
-DatePicker.Formik = DatePickerWithFormik;
-
 export default DatePicker;
+``;

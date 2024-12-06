@@ -1,5 +1,8 @@
 export enum INPUT_TYPE {
-  EMAIL = "email",
-  PASSWORD = "password",
   TEXT = "text",
+  NUMBER = "number",
+  TEXTAREA = "textarea",
+  PASSWORD = "password",
+  EMAIL = "email",
+  DATE = "date"
 }

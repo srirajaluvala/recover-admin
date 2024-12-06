@@ -76,7 +76,8 @@ const AppComponents: FC = () => {
   return (
     <div className="app-components">
       <h1 className="text-center text-decoration">App Components</h1>
-      <Formik
+      <h1>Hello</h1>
+      {/* <Formik
         initialValues={{ startDate: "", gender: "", otp: "", framework: "" }}
         onSubmit={() => {}}
       >
@@ -345,7 +346,7 @@ const AppComponents: FC = () => {
             </Row>
           </Space>
         </Form>
-      </Formik>
+      </Formik> */}
     </div>
   );
 };

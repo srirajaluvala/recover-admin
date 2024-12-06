@@ -1,41 +1,33 @@
 import React from "react";
 import OtpInput, { OtpInputProps } from "react-otp-input";
-import { ErrorMessage, Field, useField } from "formik";
+import { useController } from "react-hook-form";
 import Error from "../Error";
-
-import styles from "./otpField.module.scss";
 
 interface OTPFieldProps extends Omit<OtpInputProps, "numInputs"> {
   numInputs?: number;
 }
 
-interface OTPFieldFormikProps extends Partial<OTPFieldProps> {
+interface OTPFieldHookFormProps extends Partial<OTPFieldProps> {
   name: string;
+  required?: boolean;
 }
 
-const OTPField = ({ numInputs = 6, ...props }: OTPFieldProps) => (
-  <div className={styles["otp__container"]}>
-    <OtpInput
-      className={styles["otp-field"]}
-      numInputs={numInputs}
-      {...props}
-    />
-  </div>
-);
+const OTPField = ({ name, required, ...props }: OTPFieldHookFormProps) => {
+  const {
+    field,
+    fieldState: { error }
+  } = useController({
+    name
+  });
 
-const OTPFieldWithFormik = ({ name, ...props }: OTPFieldFormikProps) => {
-  const [{ value }, , { setValue }] = useField<string>(name);
+  const handleChange = (otp: string | number) => field.onChange(otp);
 
   return (
     <>
-      <Field as={OTPField} onChange={setValue} value={value} {...props} />
-      <ErrorMessage name={name}>
-        {(msg) => <Error message={msg} />}
-      </ErrorMessage>
+      <OtpInput {...field} {...props} onChange={handleChange} value={field.value ?? ""} />
+      <Error message={error?.message ?? ""} />
     </>
   );
 };
-
-OTPField.Formik = OTPFieldWithFormik;
 
 export default OTPField;
