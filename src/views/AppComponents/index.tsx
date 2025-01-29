@@ -1,7 +1,6 @@
 import { Space, Col, Row } from "antd";
-import { Form, Formik } from "formik";
 import React, { FC, useState } from "react";
-import InputField from "../../shared/components/InputField";
+import Input from "../../shared/components/InputField";
 import Tooltip from "../../shared/components/Tooltip";
 import Timeline from "../../shared/components/Timeline";
 import Tabs from "../../shared/components/Tabs";
@@ -34,6 +33,9 @@ import Button from "../../shared/components/Button";
 import DropdownField from "../../shared/components/DropdownField";
 import { AppComponentsConstants } from "../../constants/appComponents";
 import RadioButton from "../../shared/components/Radio";
+import Form from "../../shared/components/Form";
+import RadioGroup from "../../shared/components/Radio";
+import * as Yup from "yup";
 
 const AppComponents: FC = () => {
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
@@ -76,277 +78,253 @@ const AppComponents: FC = () => {
   return (
     <div className="app-components">
       <h1 className="text-center text-decoration">App Components</h1>
-      <h1>Hello</h1>
-      {/* <Formik
-        initialValues={{ startDate: "", gender: "", otp: "", framework: "" }}
-        onSubmit={() => {}}
-      >
-        <Form>
-          <Space direction="vertical">
-            <Row className="app-components" align="top" gutter={[24, 24]}>
-              <Col span={8}>
-                <p className="app-components__title">Drawer: </p>
-                <Drawer
-                  closable={true}
-                  onClose={OpenCloseDrawer}
-                  open={isDrawerOpen}
-                  placement="left"
-                  title="Menu"
-                >
-                  <p>This is the drawer</p>
-                </Drawer>
-                <Button clickHandler={OpenCloseDrawer}>Open</Button>
-              </Col>
-              <Col span={8}>
-                <p className="app-components__title">Tooltip: </p>
-                <Space>
-                  <Tooltip
-                    title="This is a tooltip"
-                    placement={tooltipPosition.BOTTOM}
-                  >
-                    <Button>Hover</Button>
-                  </Tooltip>
-                </Space>
-              </Col>
 
-              <Col span={8}>
-                <p className="app-components__title">Switch: </p>
-                <Switch />
-              </Col>
-              <Col span={8}>
-                <p className="mt-5 app-components__title">Button: </p>
-                <Row>
-                  <Col span={8}>
-                    <Button type="primary">Primary Button</Button>
-                  </Col>
-                  <Col span={8}>
-                    <Button type="default">Default Button</Button>
-                  </Col>
-                  <Col span={8}>
-                    <Button loading type="primary">
-                      Loading Button
-                    </Button>
-                  </Col>
-                </Row>
-              </Col>
-              <Col span={8}>
-                <p className="mt-5 app-components__title">Search: </p>
-                <SearchField
-                  setSearchValue={setSearchValue}
-                  searchValue={searchValue}
-                  onSearch={() => {}}
-                />
-              </Col>
-              <Col span={8}>
-                <p className="mt-5 app-components__title">Input: </p>
+      <Form onSubmit={(data) => console.log({ data })}>
+        <Space direction="vertical">
+          <Row className="app-components" align="top" gutter={[24, 24]}>
+            <Col span={8}>
+              <p className="app-components__title">Drawer: </p>
+              <Drawer
+                closable={true}
+                onClose={OpenCloseDrawer}
+                open={isDrawerOpen}
+                placement="left"
+                title="Menu"
+              >
+                <p>This is the drawer</p>
+              </Drawer>
+              <Button clickHandler={OpenCloseDrawer}>Open</Button>
+            </Col>
+            <Col span={8}>
+              <p className="app-components__title">Tooltip: </p>
+              <Space>
+                <Tooltip title="This is a tooltip" placement={tooltipPosition.BOTTOM}>
+                  <Button>Hover</Button>
+                </Tooltip>
+              </Space>
+            </Col>
 
-                <InputField
-                  type={INPUT_TYPE.TEXT}
-                  name="input"
-                  placeholder="Enter some text"
-                />
-                <DatePicker.Formik name="startDate" />
-                <Dropdown.Formik
-                  name="gender"
-                  placeholder="Choose Gender"
-                  options={[
-                    { label: "Male", value: Gender.MALE },
-                    { label: "Female", value: Gender.FEMALE }
-                  ]}
-                />
-                <OTPField.Formik name="otp" />
-                <RadioButton.Formik
-                  name="framework"
-                  options={[
-                    { label: "React", value: "react" },
-                    { label: "Angular", value: "angular" }
-                  ]}
-                  label="Category"
-                />
-                <div className="mt-5">
-                  <Button type="primary" className="mr-4">
-                    Primary Button
+            <Col span={8}>
+              <p className="app-components__title">Switch: </p>
+              <Switch name="test" />
+            </Col>
+            <Col span={8}>
+              <p className="mt-5 app-components__title">Button: </p>
+              <Row>
+                <Col span={8}>
+                  <Button type="primary">Primary Button</Button>
+                </Col>
+                <Col span={8}>
+                  <Button type="default">Default Button</Button>
+                </Col>
+                <Col span={8}>
+                  <Button loading type="primary">
+                    Loading Button
                   </Button>
-                  <Button>Default Button</Button>
-                </div>
-              </Col>
-              <Col span={8}>
-                <p className="mt-5 app-components__title">Select: </p>
+                </Col>
+              </Row>
+            </Col>
+            <Col span={8}>
+              <p className="mt-5 app-components__title">Search: </p>
+              <SearchField
+                setSearchValue={setSearchValue}
+                searchValue={searchValue}
+                onSearch={() => {}}
+              />
+            </Col>
+            <Col span={8}>
+              <p className="mt-5 app-components__title">Input: </p>
 
-                <DropdownField
-                  name="select"
-                  options={AppComponentsConstants.OPTIONS}
-                  onChange={(value) => {
-                    console.log(value);
-                  }}
-                  placeholder={"Select"}
-                />
-              </Col>
+              <RadioGroup name={"gender"} options={AppComponentsConstants.OPTIONS} required />
 
-              <Col span={8}>
-                <p className="mt-5 app-components__title">
-                  Select (Multiple):{" "}
-                </p>
+              <OTPField name="otp" numInputs={6} />
 
-                <DropdownField
-                  name="select"
-                  options={AppComponentsConstants.OPTIONS}
-                  mode={"multiple"}
-                  onChange={(value) => {
-                    console.log(value);
-                  }}
-                  placeholder={"Select"}
-                />
-              </Col>
+              <Input type={INPUT_TYPE.TEXT} name="input" placeholder="Enter some text" />
 
-              <Col span={8}>
-                <p className="mt-5 app-components__title">Avatar: </p>
+              <DropdownField
+                name="select"
+                options={AppComponentsConstants.OPTIONS}
+                placeholder={"Select"}
+              />
 
-                <Row>
-                  <Col span={8}>
-                    <p>Small</p>
+              <DatePicker name={"date"} format={"YYYY:MM:DD"} allowClear placeholder="start date" />
 
-                    <CustomAvatar name="Joe Pelz" size="small" />
-                  </Col>
-                  <Col span={8}>
-                    <p>Large</p>
-                    <CustomAvatar name="Tanya Cruz" size="large" />
-                  </Col>
-                  <Col span={8}>
-                    <p>Unnamed</p>
-                    <CustomAvatar name="" size="large" />
-                  </Col>
-                </Row>
-              </Col>
-              <Col span={8}>
-                <p className="mt-5 app-components__title">File upload:</p>
-                <FileUpload handleChange={(value) => console.log(value)}>
-                  <Button>Upload File</Button>
-                </FileUpload>
-              </Col>
+              <div className="mt-5">
+                <Button type="primary" className="mr-4">
+                  Primary Button
+                </Button>
+                <Button>Default Button</Button>
+              </div>
+            </Col>
+            <Col span={8}>
+              <p className="mt-5 app-components__title">Select: </p>
 
-              <Col span={8}>
-                <p className="mt-5 app-components__title">Drag and Drop:</p>
-                <FileUpload
-                  dragdrop
-                  handleChange={(values) => {
-                    console.log(values);
-                  }}
-                  uploadIcon={<InboxOutlined />}
-                  uploadText={
-                    <p className="ant-upload-text">
-                      Click or drag file to this area to upload
-                    </p>
-                  }
-                ></FileUpload>
-              </Col>
+              <DropdownField
+                name="select"
+                options={AppComponentsConstants.OPTIONS}
+                onChange={(value) => {
+                  console.log(value);
+                }}
+                placeholder={"Select"}
+              />
+            </Col>
 
-              <Col span={8}>
-                <p className="mt-5 app-components__title">Modal:</p>
-                <Modal
-                  closeModal={handleCloseModal}
-                  visible={isModalOpen}
-                  title="Modal"
-                  handleOk={handleCloseModal}
-                  footer={modalFooter}
-                >
-                  This is the Modal body
-                </Modal>
-                <Button clickHandler={handleOpenModal}>Open</Button>
-              </Col>
+            <Col span={8}>
+              <p className="mt-5 app-components__title">Select (Multiple): </p>
 
-              <Col span={8}>
-                <p className="mt-5 app-components__title">Delete Modal:</p>
-                <DeleteModal
-                  resource="component"
-                  description="I recommend not to delete it though :("
-                >
-                  <Button>Delete</Button>
-                </DeleteModal>
-              </Col>
+              <DropdownField
+                name="select"
+                options={AppComponentsConstants.OPTIONS}
+                mode={"multiple"}
+                onChange={(value) => {
+                  console.log(value);
+                }}
+                placeholder={"Select"}
+              />
+            </Col>
 
-              <Col span={8}>
-                <p className="mt-5 app-components__title">Loader:</p>
-                <Loader tip="Loading.." />
-              </Col>
+            <Col span={8}>
+              <p className="mt-5 app-components__title">Avatar: </p>
 
-              <Col span={8}>
-                <p className="mt-5 app-components__title">Checkbox:</p>
-                <Checkbox
-                  checked={checked}
-                  onChange={(event) => event && handleCheckbox(event)}
-                >
-                  Checkbox
-                </Checkbox>
-              </Col>
+              <Row>
+                <Col span={8}>
+                  <p>Small</p>
 
-              <Col span={8}>
-                <p className="mt-5 app-components__title">Checkbox Group:</p>
-                <Checkbox
-                  group
-                  options={AppComponentsConstants.OPTIONS}
-                  onChange={(_, event) => event && handleCheckboxGroup(event)}
-                />
-              </Col>
+                  <CustomAvatar name="Joe Pelz" size="small" />
+                </Col>
+                <Col span={8}>
+                  <p>Large</p>
+                  <CustomAvatar name="Tanya Cruz" size="large" />
+                </Col>
+                <Col span={8}>
+                  <p>Unnamed</p>
+                  <CustomAvatar name="" size="large" />
+                </Col>
+              </Row>
+            </Col>
+            <Col span={8}>
+              <p className="mt-5 app-components__title">File upload:</p>
+              <FileUpload handleChange={(value) => console.log(value)}>
+                <Button>Upload File</Button>
+              </FileUpload>
+            </Col>
 
-              <Col span={8}>
-                <p className="mt-5 app-components__title">Radio:</p>
+            <Col span={8}>
+              <p className="mt-5 app-components__title">Drag and Drop:</p>
+              <FileUpload
+                dragdrop
+                handleChange={(values) => {
+                  console.log(values);
+                }}
+                uploadIcon={<InboxOutlined />}
+                uploadText={
+                  <p className="ant-upload-text">Click or drag file to this area to upload</p>
+                }
+              ></FileUpload>
+            </Col>
 
-                <Radio
-                  options={AppComponentsConstants.OPTIONS}
-                  value={radio}
-                  name="radio"
-                  onChange={(event) => {
-                    setRadio(event.target.value);
-                    console.log(event.target.value);
-                  }}
-                />
-              </Col>
+            <Col span={8}>
+              <p className="mt-5 app-components__title">Modal:</p>
+              <Modal
+                closeModal={handleCloseModal}
+                visible={isModalOpen}
+                title="Modal"
+                handleOk={handleCloseModal}
+                footer={modalFooter}
+              >
+                This is the Modal body
+              </Modal>
+              <Button clickHandler={handleOpenModal}>Open</Button>
+            </Col>
 
-              <Col span={8}>
-                <p className="mt-5 app-components__title">Skeleton:</p>
-                <Skeleton />
-              </Col>
+            <Col span={8}>
+              <p className="mt-5 app-components__title">Delete Modal:</p>
+              <DeleteModal
+                resource="component"
+                description="I recommend not to delete it though :("
+              >
+                <Button>Delete</Button>
+              </DeleteModal>
+            </Col>
 
-              <Col span={11}>
-                <p className="mt-5 app-components__title">Tabs: </p>
-                <Tabs items={AppComponentsConstants.TABS} />
-              </Col>
-              <Col span={2} />
-              <Col span={11}>
-                <p className="mt-5 app-components__title">Breadcrumb: </p>
-                <BreadCrumb params={AppComponentsConstants.BREADCRUMB_PARAMS} />
-              </Col>
-              <Col span={11}>
-                <p className="mt-5 app-components__title">Accordion: </p>
-                <Accordion
-                  defaultActiveKey="2"
-                  accordionList={AppComponentsConstants.LIST}
-                  onChange={activeKeyChanged}
-                />
-              </Col>
-              <Col span={2} />
+            <Col span={8}>
+              <p className="mt-5 app-components__title">Loader:</p>
+              <Loader tip="Loading.." />
+            </Col>
 
-              <Col span={11}>
-                <p className="mt-5 app-components__title">Timeline: </p>
-                <Timeline items={AppComponentsConstants.TIMELINE_ITEMS} />
-              </Col>
+            <Col span={8}>
+              <p className="mt-5 app-components__title">Checkbox:</p>
+              <Checkbox checked={checked} onChange={(event) => event && handleCheckbox(event)}>
+                Checkbox
+              </Checkbox>
+            </Col>
 
-              <Col span={24}>
-                <p className="mt-5 app-components__title">Steps:</p>
-                <Stepper items={AppComponentsConstants.STEPPER_ITEMS} />
-              </Col>
-              <Col span={24}>
-                <p className="mt-5 app-components__title">Table:</p>
-                <Table
-                  columns={AppComponentsConstants.TABLE.COLUMS}
-                  dataSource={AppComponentsConstants.TABLE.DATA}
-                />
-              </Col>
-            </Row>
-          </Space>
-        </Form>
-      </Formik> */}
+            <Col span={8}>
+              <p className="mt-5 app-components__title">Checkbox Group:</p>
+              <Checkbox
+                group
+                options={AppComponentsConstants.OPTIONS}
+                onChange={(_, event) => event && handleCheckboxGroup(event)}
+              />
+            </Col>
+
+            <Col span={8}>
+              <p className="mt-5 app-components__title">Radio:</p>
+
+              <Radio
+                options={AppComponentsConstants.OPTIONS}
+                value={radio}
+                name="radio"
+                onChange={(event) => {
+                  setRadio(event.target.value);
+                  console.log(event.target.value);
+                }}
+              />
+            </Col>
+
+            <Col span={8}>
+              <p className="mt-5 app-components__title">Skeleton:</p>
+              <Skeleton />
+            </Col>
+
+            <Col span={11}>
+              <p className="mt-5 app-components__title">Tabs: </p>
+              <Tabs items={AppComponentsConstants.TABS} />
+            </Col>
+            <Col span={2} />
+            <Col span={11}>
+              <p className="mt-5 app-components__title">Breadcrumb: </p>
+              <BreadCrumb params={AppComponentsConstants.BREADCRUMB_PARAMS} />
+            </Col>
+            <Col span={11}>
+              <p className="mt-5 app-components__title">Accordion: </p>
+              <Accordion
+                defaultActiveKey="2"
+                accordionList={AppComponentsConstants.LIST}
+                onChange={activeKeyChanged}
+              />
+            </Col>
+            <Col span={2} />
+
+            <Col span={11}>
+              <p className="mt-5 app-components__title">Timeline: </p>
+              <Timeline items={AppComponentsConstants.TIMELINE_ITEMS} />
+            </Col>
+
+            <Col span={24}>
+              <p className="mt-5 app-components__title">Steps:</p>
+              <Stepper items={AppComponentsConstants.STEPPER_ITEMS} />
+            </Col>
+            <Col span={24}>
+              <p className="mt-5 app-components__title">Table:</p>
+              <Table
+                columns={AppComponentsConstants.TABLE.COLUMS}
+                dataSource={AppComponentsConstants.TABLE.DATA}
+              />
+            </Col>
+          </Row>
+        </Space>
+      </Form>
     </div>
   );
 };

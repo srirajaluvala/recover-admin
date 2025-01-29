@@ -1,62 +1,20 @@
-import React, { ReactNode } from "react";
-import { Input as AntdInput } from "antd";
+import React from "react";
+import { Input as AntdInput, InputProps as InputFieldProps } from "antd";
 import { useController } from "react-hook-form";
-import { InputProps } from "antd/lib";
-import dayjs from "dayjs";
-import { INPUT_TYPE } from "../../../enums/inputType";
 import Error from "../Error";
+import { InputStatus } from "../../../enums/inputStatus.enum";
 
-export interface CustomInputProps {
-  label?: string;
+export interface InputProps extends InputFieldProps {
   name: string;
-  placeholder?: string;
-  prefix?: ReactNode;
-  textLabel?: string;
-  required?: boolean;
-  customOnChange?: (
-    event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement> | dayjs.Dayjs | null,
-    field: ReturnType<typeof useController>["field"]
-  ) => void;
 }
 
-const Input = ({
-  label,
-  type = INPUT_TYPE.TEXT,
-  placeholder,
-  prefix,
-  required,
-  textLabel,
-  className,
-  name,
-  customOnChange,
-  ...rest
-}: CustomInputProps & InputProps) => {
-  const { field, fieldState } = useController({
-    name
-  });
-
-  const handleChange = (
-    event: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement> | dayjs.Dayjs
-  ) => {
-    if (!customOnChange) {
-      return field.onChange(event);
-    }
-    customOnChange(event, field);
-  };
+const Input = ({ name, ...rest }: InputProps) => {
+  const { field, fieldState } = useController({ name });
 
   return (
-    <div className={className}>
-      <AntdInput
-        {...field}
-        status={fieldState.error ? "error" : ""}
-        type={type}
-        placeholder={placeholder}
-        prefix={prefix}
-        onChange={handleChange}
-        name={name}
-        {...rest}
-      />
-      <Error message={fieldState?.error?.message ?? ""} />
+    <div>
+      <AntdInput {...field} {...rest} status={fieldState.error ? InputStatus.ERROR : undefined} />
+      <Error name={name} />
     </div>
   );
 };

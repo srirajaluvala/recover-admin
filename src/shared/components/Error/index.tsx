@@ -1,12 +1,23 @@
 import React, { FC } from "react";
 import styles from "./error.module.scss";
+import { useFormContext } from "react-hook-form";
 
-interface ErrorMessageProps {
-  message: string;
+interface ErrorProps {
+  name: string;
 }
 
-const ErrorMessage: FC<ErrorMessageProps> = ({ message }) => {
-  return <div className={styles["input__error"]}>{message}</div>;
+const Error: FC<ErrorProps> = ({ name }) => {
+  const { getFieldState } = useFormContext();
+
+  const { error } = getFieldState(name);
+
+  const message = error?.message;
+
+  return (
+    <div className={styles.input__error}>
+      <span>{message}</span>
+    </div>
+  );
 };
 
-export default ErrorMessage;
+export default Error;
