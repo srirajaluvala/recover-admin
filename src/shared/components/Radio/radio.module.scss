@@ -1,3 +1,6 @@
 @import "src/styles/variables";
 
-.radio-component {}
+.radioGroup {
+  display: flex;
+  flex-flow: column;
+}

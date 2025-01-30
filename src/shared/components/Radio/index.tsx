@@ -1,26 +1,24 @@
-import React, { ComponentProps } from "react";
-import { Radio, Space } from "antd";
-import { Field } from "formik";
-
+import { Radio, RadioProps as AntdRadioProps, RadioGroupProps } from "antd";
+import React from "react";
+import { useController } from "react-hook-form";
 import styles from "./radio.module.scss";
+import Error from "../Error";
 
-interface RadioButtonProps {
-  label?: string;
+export interface RadioProps extends AntdRadioProps, Pick<RadioGroupProps, "options"> {
+  name: string;
 }
 
-export type Props = RadioButtonProps & ComponentProps<typeof Radio.Group>;
+const RadioGroup: React.FC<RadioProps> = ({ name, options, ...rest }) => {
+  const { field } = useController({
+    name
+  });
 
-const RadioButton = ({ label, ...props }: Props) => (
-  <Space className={styles["radio-component"]}>
-    {label && <span className={styles["radio-component__label"]}>{label}</span>}
-    <Radio.Group {...props} />
-  </Space>
-);
+  return (
+    <div className={styles.radioGroup}>
+      <Radio.Group {...field} options={options} name={name} {...rest} />
+      <Error name={name} />
+    </div>
+  );
+};
 
-const RadioButtonWithFormik = ({ name, ...props }: Props) => (
-  <Field name={name} as={RadioButton} {...props} />
-);
-
-RadioButton.Formik = RadioButtonWithFormik;
-
-export default RadioButton;
+export default RadioGroup;

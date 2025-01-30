@@ -1,46 +1,40 @@
 import React from "react";
-import {
-  DatePicker as AntDatePicker,
-  DatePickerProps as AntDatePickerProps
-} from "antd";
+import { useController } from "react-hook-form";
+import { DatePicker as AntdDatePicker, DatePickerProps as AntdDatePickerBaseProps } from "antd";
 import styles from "./datePickerField.module.scss";
-import { ErrorMessage, Field, useField } from "formik";
+import { InputStatus } from "../../../enums/inputStatus.enum";
 import Error from "../Error";
-import { SharedComponentsConstants } from "../../../constants/sharedComponents";
 
-interface DatePickerProps {
+export interface DatePickerComponentProps
+  extends Omit<AntdDatePickerBaseProps, "value" | "onChange"> {
   name: string;
-  title?: string;
 }
 
-const DatePicker = ({
-  title,
+const DatePicker: React.FC<DatePickerComponentProps> = ({
+  name,
+  format = "YYYY-MM-DD",
   ...props
-}: DatePickerProps & AntDatePickerProps) => {
-  return (
-    <div className={styles["datepicker-field"]}>
-      {title && <div className={styles["dropdown-field__title"]}>{title}</div>}
-      <AntDatePicker {...props} />
-    </div>
-  );
-};
+}) => {
+  const { field, fieldState } = useController({
+    name
+  });
 
-const DatePickerWithFormik = (props: DatePickerProps & AntDatePickerProps) => {
-  const [, , { setValue }] = useField(props.name);
-
-  const handleChange: AntDatePickerProps["onChange"] = (date) =>
-    setValue(date?.format(SharedComponentsConstants.DATE_FORMAT));
+  const { value: fieldValue, ...restField } = field;
 
   return (
     <>
-      <Field component={DatePicker} onChange={handleChange} {...props} />
-      <ErrorMessage name={props.name}>
-        {(message) => <Error message={message} />}
-      </ErrorMessage>
+      <div className={styles.datePickerWrapper}>
+        <AntdDatePicker
+          className={styles.datePicker}
+          format={format}
+          status={fieldState?.invalid ? InputStatus.ERROR : undefined}
+          {...props}
+          {...restField}
+        />
+      </div>
+      <Error name={name} />
     </>
   );
 };
-
-DatePicker.Formik = DatePickerWithFormik;
 
 export default DatePicker;

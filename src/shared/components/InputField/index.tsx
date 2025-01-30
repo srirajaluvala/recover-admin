@@ -1,24 +1,22 @@
-import React, { FC } from "react";
-import { Field, ErrorMessage } from "formik";
-import { Input } from 'antd';
+import React from "react";
+import { Input as AntdInput, InputProps as AntdInputProps } from "antd";
+import { useController } from "react-hook-form";
 import Error from "../Error";
+import { InputStatus } from "../../../enums/inputStatus.enum";
 
-interface InputFieldProps {
-    type: string;
-    name: string;
-    placeholder: string;
+export interface InputProps extends AntdInputProps {
+  name: string;
 }
 
-const InputField: FC<InputFieldProps> = (props) => {
-    const { name } = props;
-    return (
-        <div>
-            <Field as={Input} {...props}/>
-            <ErrorMessage name={name}>
-                {(message: string) => <Error message={message} />}
-            </ErrorMessage>
-        </div>
-    )
-}
+const Input = ({ name, ...rest }: InputProps) => {
+  const { field, fieldState } = useController({ name });
 
-export default InputField;
+  return (
+    <div>
+      <AntdInput {...field} {...rest} status={fieldState.error ? InputStatus.ERROR : undefined} />
+      <Error name={name} />
+    </div>
+  );
+};
+
+export default Input;
