@@ -1,10 +1,10 @@
 import React from "react";
-import { Input as AntdInput, InputProps as InputFieldProps } from "antd";
+import { Input as AntdInput, InputProps as AntdInputProps } from "antd";
 import { useController } from "react-hook-form";
 import Error from "../Error";
 import { InputStatus } from "../../../enums/inputStatus.enum";
 
-export interface InputProps extends InputFieldProps {
+export interface InputProps extends AntdInputProps {
   name: string;
 }
 

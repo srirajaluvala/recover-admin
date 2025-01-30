@@ -5,7 +5,6 @@ import Error from "../Error";
 
 interface OTPFieldProps extends Partial<OtpInputProps> {
   name: string;
-  required?: boolean;
 }
 
 const OTPField = ({ name, ...props }: OTPFieldProps) => {
