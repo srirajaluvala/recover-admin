@@ -1,13 +1,24 @@
 import React from "react";
 import ErrorMessage from ".";
-import renderWithContext from "../../utils/renderWithContext";
-import { screen } from "@testing-library/react";
+import { renderWithFormProvider } from "../../utils/testUtils";
+import { vi } from "vitest";
 
 describe("<Error />", () => {
-  it("Should render passed error message", () => {
-    const errorMessage = "Email is Invalid";
-    renderWithContext(<ErrorMessage message={errorMessage} />);
+  const errorMessage = "Email is Invalid";
+  const firstName = "firstName";
 
-    expect(screen.getByText(errorMessage)).toBeInTheDocument();
+  const renerError = () => {
+    return renderWithFormProvider({
+      onSubmit: vi.fn(),
+      defaultValues: { firstName },
+      errors: { firstName: { type: "manual", message: errorMessage } },
+      children: <ErrorMessage name={firstName} />
+    });
+  };
+
+  it("Should render passed error message", () => {
+    const { getByText } = renerError();
+    const errMsg = getByText(errorMessage);
+    expect(errMsg).toBeVisible();
   });
 });

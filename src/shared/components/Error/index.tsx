@@ -7,16 +7,18 @@ interface ErrorProps {
 }
 
 const Error: FC<ErrorProps> = ({ name }) => {
-  const { getFieldState } = useFormContext();
+  const {
+    formState: { errors }
+  } = useFormContext();
 
-  const { error } = getFieldState(name);
-
-  const message = error?.message;
+  const message = errors?.[name]?.message as string;
 
   return (
-    <div className={styles.input__error}>
-      <span>{message}</span>
-    </div>
+    message && (
+      <div className={styles.input__error}>
+        <span>{message}</span>
+      </div>
+    )
   );
 };
 
