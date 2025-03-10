@@ -1,6 +1,7 @@
 import React, { FC } from "react";
 import styles from "./error.module.scss";
 import { useFormContext } from "react-hook-form";
+import ConditionalRender from "../ConditionalRender";
 
 interface ErrorProps {
   name: string;
@@ -14,11 +15,11 @@ const Error: FC<ErrorProps> = ({ name }) => {
   const message = errors?.[name]?.message as string;
 
   return (
-    message && (
-      <div className={styles.input__error}>
+    <ConditionalRender visible={message}>
+      <div className={styles.inputError}>
         <span>{message}</span>
       </div>
-    )
+    </ConditionalRender>
   );
 };
 

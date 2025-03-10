@@ -7,6 +7,7 @@ import useRedirect from "../../shared/hooks/useRedirect";
 import styles from "./loginForm.module.scss";
 import { AuthConstants } from "../../constants/auth";
 import Form from "../../shared/components/Form";
+import { HtmlButtonType } from "../../enums/buttonType";
 
 const LoginForm = () => {
   const { navigateToHome } = useRedirect();
@@ -23,7 +24,7 @@ const LoginForm = () => {
             <InputField type={TYPE} name={NAME} placeholder={PLACEHOLDER} />
           ))}
 
-          <Button htmlType={BUTTON.TYPE}>{BUTTON.TEXT}</Button>
+          <Button htmlType={HtmlButtonType.SUBMIT}>{BUTTON.TEXT}</Button>
         </Form>
       </div>
     </div>
