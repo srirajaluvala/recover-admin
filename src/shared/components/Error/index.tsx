@@ -1,22 +1,25 @@
 import React, { FC } from "react";
 import styles from "./error.module.scss";
 import { useFormContext } from "react-hook-form";
+import ConditionalRender from "../ConditionalRender";
 
 interface ErrorProps {
   name: string;
 }
 
 const Error: FC<ErrorProps> = ({ name }) => {
-  const { getFieldState } = useFormContext();
+  const {
+    formState: { errors }
+  } = useFormContext();
 
-  const { error } = getFieldState(name);
-
-  const message = error?.message;
+  const message = errors?.[name]?.message as string;
 
   return (
-    <div className={styles.input__error}>
-      <span>{message}</span>
-    </div>
+    <ConditionalRender visible={message}>
+      <div className={styles.inputError}>
+        <span>{message}</span>
+      </div>
+    </ConditionalRender>
   );
 };
 

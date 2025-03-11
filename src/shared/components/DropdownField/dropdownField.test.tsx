@@ -1,138 +1,115 @@
 import React from "react";
-import renderWithContext from "../../utils/renderWithContext";
-import Dropdown from ".";
-import { getQueriesForElement, screen } from "@testing-library/react";
-import { Gender } from "../../../enums/genders.enum";
-import { Form, Formik } from "formik";
+import * as Yup from "yup";
+import Dropdown, { DropdownFieldPropsBase } from ".";
+import { waitFor } from "@testing-library/react";
+import { Button } from "antd";
 import { DOM_ELEMENT_ROLE } from "../../../enums/domElementRole.enum";
-import { DOM_ELEMENT_ATTRIBUTE } from "../../../enums/domElementAttribute";
-import { vi } from 'vitest'
+import { vi } from "vitest";
+import { renderWithFormProvider } from "../../utils/testUtils";
 
-const { getByText, getByRole, getByTitle } = screen;
+const DropdownFieldConstant = {
+  requiredMessage: "Country is required",
+  defaultOption: "CN",
+  name: "country",
+  Submit: "Submit"
+};
 
-const genderOptions = [
-  { label: "Male", value: Gender.MALE },
-  { label: "Female", value: Gender.FEMALE }
-];
-
-const initialValues = { gender: "" };
-
-const formikWrappedField = () => (
-  <Formik initialValues={initialValues} onSubmit={vi.fn()}>
-    <Form>
-      <Dropdown.Formik name="gender" options={genderOptions} />
-    </Form>
-  </Formik>
-);
-
-describe("<Dropdown />", () => {
-  it("Should Render Title if passed as prop", () => {
-    const title = "Gender";
-
-    renderWithContext(<Dropdown name="gender" title={title} />);
-
-    expect(getByText(title)).toBeInTheDocument();
-  });
-
-  it("Should not Render Title if not passed", () => {
-    const { container } = renderWithContext(<Dropdown name="gender" />);
-
-    expect(
-      container.getElementsByClassName("dropdown-field__title").length
-    ).toBeFalsy();
-  });
-
-  it("Should Render Selected Option", async () => {
-    const { user } = renderWithContext(
-      <Dropdown name="gender" options={genderOptions} />
-    );
-
-    const dropdown = getByRole(DOM_ELEMENT_ROLE.COMBOBOX) as HTMLInputElement;
-
-    // Open Dropdown Menu
-    await user.click(dropdown);
-
-    // Get Male Option
-    const maleOption = getByTitle("Male") as HTMLOptionElement;
-
-    const options = getByRole(DOM_ELEMENT_ROLE.LISTBOX);
-
-    // Click Male Option
-    await user.click(maleOption);
-
-    expect(
-      Array.from(options.children).filter(
-        (elem) =>
-          elem.getAttribute(DOM_ELEMENT_ATTRIBUTE.ARIA_SELECTED) === "true"
-      ).length
-    ).toBe(1);
-  });
-
-  it("Should Render no value if no option is selected", async () => {
-    const { user } = renderWithContext(
-      <Dropdown name="gender" options={genderOptions} />
-    );
-
-    const dropdown = getByRole(DOM_ELEMENT_ROLE.COMBOBOX) as HTMLInputElement;
-
-    // Open Dropdown Menu
-    await user.click(dropdown);
-
-    const options = getByRole(DOM_ELEMENT_ROLE.LISTBOX);
-
-    // Move from dropdown without selecting any option
-    await user.tab();
-
-    expect(
-      Array.from(options.children).filter(
-        (elem) =>
-          elem.getAttribute(DOM_ELEMENT_ATTRIBUTE.ARIA_SELECTED) === "true"
-      ).length
-    ).toBe(0);
-  });
+const validationSchema = Yup.object().shape({
+  country: Yup.string().required(DropdownFieldConstant.requiredMessage)
 });
 
-describe("<Dropdown.Formik />", () => {
-  it("Should Render Selected Option with Formik onChange", async () => {
-    const { user, baseElement } = renderWithContext(formikWrappedField());
+export const dropdownOptions = [
+  { label: "Chennai", value: "CN" },
+  { label: "Banglore", value: "BNG" },
+  { label: "Mumbai", value: "MB" }
+];
 
-    const dropdown = getByRole(DOM_ELEMENT_ROLE.COMBOBOX) as HTMLInputElement;
+describe("<Dropdown />", () => {
+  const renderDropdownField = (props?: Partial<DropdownFieldPropsBase>) => {
+    return renderWithFormProvider({
+      validationSchema,
+      onSubmit: vi.fn(),
+      children: (
+        <>
+          <Dropdown name={DropdownFieldConstant.name} options={dropdownOptions} {...props} />
+          <Button htmlType="submit">{DropdownFieldConstant.Submit}</Button>
+        </>
+      )
+    });
+  };
 
-    // Open Dropdown Menu
-    await user.click(dropdown);
+  it("should render all dropdown options", async () => {
+    const { user, getByRole, getByTitle } = renderDropdownField();
+    const selectElement = getByRole(DOM_ELEMENT_ROLE.COMBOBOX);
 
-    // Get Female Option
-    const femaleOption = getByTitle("Female") as HTMLOptionElement;
+    await user.click(selectElement);
 
-    // Click Female Option
-    await user.click(femaleOption);
+    const option1 = getByTitle(dropdownOptions[0].label);
+    const option2 = getByTitle(dropdownOptions[1].label);
 
-    const selectedOption =
-      getQueriesForElement(baseElement).getByLabelText("Female");
-
-    expect(
-      selectedOption.getAttribute(DOM_ELEMENT_ATTRIBUTE.ARIA_SELECTED)
-    ).toBe("true");
+    await waitFor(() => {
+      expect(option1).toBeVisible();
+      expect(option2).toBeVisible();
+    });
   });
 
-  it("Should Render no value If no option selected with Formik onChange", async () => {
-    const { user } = renderWithContext(formikWrappedField());
+  it("should show validation error when no selection is made", async () => {
+    const { user, getByText, getByRole } = renderDropdownField();
 
-    const dropdown = getByRole(DOM_ELEMENT_ROLE.COMBOBOX) as HTMLInputElement;
+    const submitBtn = getByRole(DOM_ELEMENT_ROLE.BUTTON);
+    await user.click(submitBtn);
 
-    // Open Dropdown Menu
-    await user.click(dropdown);
+    await waitFor(() => {
+      expect(getByText(DropdownFieldConstant.requiredMessage)).toBeVisible();
+    });
+  });
 
-    // Move from Dropdown without selecting any option
-    await user.tab();
+  it("should clear validation error when a value is selected", async () => {
+    const { user, getByText, getByRole, queryByText } = renderDropdownField();
 
-    const options = getByRole(DOM_ELEMENT_ROLE.LISTBOX);
+    const submitBtn = getByRole(DOM_ELEMENT_ROLE.BUTTON);
+    await user.click(submitBtn);
 
-    expect(
-      Array.from(options.children).filter(
-        (elem) =>
-          elem.getAttribute(DOM_ELEMENT_ATTRIBUTE.ARIA_SELECTED) === "true"
-      ).length
-    ).toBe(0);
+    const errMSg = getByText(DropdownFieldConstant.requiredMessage);
+
+    expect(errMSg).toBeVisible();
+
+    const selectElement = getByRole(DOM_ELEMENT_ROLE.COMBOBOX);
+    await user.click(selectElement);
+
+    const option1 = getByText(dropdownOptions[0].label);
+    await user.click(option1);
+
+    const errorMsg = queryByText(DropdownFieldConstant.requiredMessage);
+    expect(errorMsg).toBeNull;
+  });
+
+  it("should not open dropdown when disabled", async () => {
+    const { user, getByRole, queryByTitle } = renderDropdownField({ disabled: true });
+
+    const selectElement = getByRole(DOM_ELEMENT_ROLE.COMBOBOX);
+    await user.click(selectElement);
+
+    const option1 = queryByTitle(dropdownOptions[0].label);
+
+    expect(option1).not.toBeInTheDocument();
+  });
+
+  it("should call onChange when value is selected", async () => {
+    const mockOnChange = vi.fn();
+    const { user, getByRole, getByTitle } = renderDropdownField({ onChange: mockOnChange });
+
+    const selectElement = getByRole(DOM_ELEMENT_ROLE.COMBOBOX);
+    await user.click(selectElement);
+
+    const option1 = getByTitle(dropdownOptions[0].label);
+    await user.click(option1);
+
+    await waitFor(() => {
+      expect(mockOnChange).toHaveBeenCalledWith("CN", {
+        label: "Chennai",
+        value: "CN"
+      });
+    });
   });
 });

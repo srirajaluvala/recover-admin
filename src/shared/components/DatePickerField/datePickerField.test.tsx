@@ -1,111 +1,109 @@
-import React, { ComponentProps } from "react";
-import DatePicker from ".";
-import renderWithContext from "../../utils/renderWithContext";
-import { screen } from "@testing-library/react";
-import { Form, Formik } from "formik";
+import React from "react";
 import * as Yup from "yup";
+import DatePicker, { DatePickerComponentProps } from ".";
 import { Button } from "antd";
-import dayjs from 'dayjs'
+import dayjs from "dayjs";
 import { DOM_ELEMENT_ROLE } from "../../../enums/domElementRole.enum";
 import { SharedComponentsConstants } from "../../../constants/sharedComponents";
-import { vi } from 'vitest'
+import { vi } from "vitest";
+import { renderWithFormProvider } from "../../utils/testUtils";
+import { DateFormats } from "../../../enums/dateFormats.enum";
 
-const { getByText, getByRole, queryByText } = screen;
-
-const START_DATE_REQUIRED = "Start Date is a required Field";
+export const DatePickerFieldConstant = {
+  startDate: "startDate",
+  add: "Add",
+  selectedDate: "2023-02-02",
+  startDateRequired: "Start Date is a required Field",
+  Submit: "Submit"
+};
 
 const validationSchema = Yup.object().shape({
-  startDate: Yup.date().required().label("Start Date")
+  startDate: Yup.date().required(DatePickerFieldConstant.startDateRequired)
 });
 
-const formikWrappedField = (
-  props?: Omit<ComponentProps<typeof DatePicker.Formik>, "name">
-) => (
-  <Formik
-    initialValues={{ startDate: "" }}
-    onSubmit={vi.fn()}
-    validationSchema={validationSchema}
-  >
-    <Form>
-      <DatePicker.Formik name="startDate" {...props} />
-      <Button htmlType="submit">Add</Button>
-    </Form>
-  </Formik>
-);
-
 describe("<DatePicker />", () => {
-  it("Should Render Title if passed as prop", () => {
-    const title = "Start Date";
+  const renderDatePickerField = (props?: Partial<DatePickerComponentProps>) => {
+    return renderWithFormProvider({
+      validationSchema: validationSchema,
+      onSubmit: vi.fn(),
+      children: (
+        <>
+          <DatePicker name={DatePickerFieldConstant.startDate} {...props} />
+          <Button htmlType={"submit"}>{DatePickerFieldConstant.Submit}</Button>
+        </>
+      )
+    });
+  };
 
-    renderWithContext(<DatePicker name="startDate" title={title} />);
+  it("Should render selected date", async () => {
+    const { user, getByRole } = renderDatePickerField();
 
-    expect(getByText(title)).toBeInTheDocument();
-  });
-
-  it("Should not Render Title if not passed", () => {
-    const { container } = renderWithContext(<DatePicker name="startDate" />);
-
-    expect(
-      container.getElementsByClassName("dropdown-field__title").length
-    ).toBeFalsy();
-  });
-
-  it("Should Render Selected Date", async () => {
-    const { user } = renderWithContext(<DatePicker name="startDate" />);
     const dateField = getByRole(DOM_ELEMENT_ROLE.TEXT_BOX);
-    const selectedDate = "2023-02-02";
+
+    const selectedDate = DatePickerFieldConstant.selectedDate;
 
     await user.type(dateField, selectedDate);
 
     expect(dateField).toHaveValue(selectedDate);
   });
 
-  it("Should Render Today When Today Button is Clicked", async () => {
-    const { user } = renderWithContext(<DatePicker name="startDate" />);
+  it("Should not show any errors initially", () => {
+    const { queryByText } = renderDatePickerField();
+    const errMsg = queryByText(DatePickerFieldConstant.startDateRequired);
+    expect(errMsg).toBeNull();
+  });
+
+  it("Should show error when validation fails", async () => {
+    const { user, getByText, getByRole } = renderDatePickerField();
+
+    const submitButton = getByRole(DOM_ELEMENT_ROLE.BUTTON, {
+      name: DatePickerFieldConstant.add
+    });
+
+    await user.click(submitButton);
+
+    const errorMessage = getByText(DatePickerFieldConstant.startDateRequired);
+
+    expect(errorMessage).toBeVisible();
+  });
+
+  it("Should render today when today Button is clicked", async () => {
+    const { user, getByRole, getByText } = renderDatePickerField();
+
     const dateField = getByRole(DOM_ELEMENT_ROLE.TEXT_BOX);
+
     const selectedDate = dayjs().format(SharedComponentsConstants.DATE_FORMAT);
 
     await user.click(dateField);
+
     const today = getByText(/today/i);
 
     await user.click(today);
 
     expect(dateField).toHaveValue(selectedDate);
   });
-});
 
-describe("<DatePicker.Formik />", () => {
-  it("Should Show Error when validation Fails", async () => {
-    const { user } = renderWithContext(formikWrappedField());
-    const submitButton = getByRole(DOM_ELEMENT_ROLE.BUTTON, { name: "Add" });
+  it("Should format the selected date correctly", async () => {
+    const { user, getByRole } = renderDatePickerField();
 
-    await user.click(submitButton);
+    const dateField = getByRole(DOM_ELEMENT_ROLE.TEXT_BOX);
 
-    expect(getByText(new RegExp(START_DATE_REQUIRED, "i"))).toBeInTheDocument();
+    const selectedDate = dayjs().format(DateFormats.YYYYMMDD);
+
+    await user.type(dateField, selectedDate);
+
+    expect(dateField).toHaveValue(selectedDate);
   });
 
-  it.each([[START_DATE_REQUIRED]])(
-    "Should not show any errors when Form Loads",
-    (errorMessage) => {
-      renderWithContext(formikWrappedField());
-      expect(queryByText(errorMessage)).toBeNull();
-    }
-  );
+  it("Should format the date accorting to format prop", async () => {
+    const { user, getByRole } = renderDatePickerField({ format: DateFormats.YYYYMMDD });
 
-  it.each([[START_DATE_REQUIRED]])(
-    "Should not Show Error when validation pass",
-    async (errorMessage) => {
-      const { user } = renderWithContext(formikWrappedField());
-      const dateField = getByRole(DOM_ELEMENT_ROLE.TEXT_BOX);
-      const submitButton = getByRole(DOM_ELEMENT_ROLE.BUTTON, { name: "Add" });
+    const dateField = getByRole(DOM_ELEMENT_ROLE.TEXT_BOX);
 
-      await user.click(dateField);
-      const today = getByText(/today/i);
+    const selectedDate = dayjs().format(DateFormats.YYYYMMDD);
 
-      await user.click(today!);
-      await user.click(submitButton);
+    await user.type(dateField, selectedDate);
 
-      expect(queryByText(errorMessage)).not.toBeInTheDocument();
-    }
-  );
+    expect(dateField).toHaveValue(selectedDate);
+  });
 });

@@ -1,179 +1,69 @@
-import React, { ComponentProps } from "react";
-import renderWithContext from "../../utils/renderWithContext";
-import RadioButton from ".";
-import { screen } from "@testing-library/react";
-import { Form, Formik } from "formik";
+import React from "react";
+import { renderWithFormProvider } from "../../utils/testUtils";
+import { vi } from "vitest";
+import RadioGroup from ".";
+import * as Yup from "yup";
+import Button from "../Button";
 import { DOM_ELEMENT_ROLE } from "../../../enums/domElementRole.enum";
-import { vi } from 'vitest'
 
-const { getByRole, getByText, getAllByRole } = screen;
-const { RADIO } = DOM_ELEMENT_ROLE;
-
-const formikWrappedRadioButton = (
-  props?: ComponentProps<typeof RadioButton.Formik>
-) => (
-  <Formik initialValues={{ framework: "" }} onSubmit={vi.fn()}>
-    <Form>
-      <RadioButton
-        options={[
-          { label: "React", value: "react" },
-          { label: "Angular", value: "angular" }
-        ]}
-        {...props}
-      />
-    </Form>
-  </Formik>
-);
-
-describe("<RadioButton />", () => {
-  it("Should not have label if not passed", () => {
-    const { container } = renderWithContext(<RadioButton />);
-
-    expect(
-      container.querySelector(".radio-component__label")
-    ).not.toBeInTheDocument();
-  });
-
-  it("Should Render label if passed", () => {
-    const label = "Category";
-    renderWithContext(<RadioButton label={label} />);
-
-    expect(getByText(label)).toBeInTheDocument();
-  });
-
-  it("Should Render only one Selected Option", async () => {
-    const { user } = renderWithContext(
-      <RadioButton
-        options={[
-          { label: "React", value: "react" },
-          { label: "Angular", value: "angular" }
-        ]}
-      />
-    );
-
-    const reactOption = getByRole(RADIO, {
-      name: /react/i
-    });
-
-    await user.click(reactOption);
-
-    expect(
-      getAllByRole(RADIO, {
-        checked: true
-      }).length
-    ).toBe(1);
-  });
-
-  it("Should Render last Selected Option", async () => {
-    const { user } = renderWithContext(
-      <RadioButton
-        options={[
-          { label: "React", value: "react" },
-          { label: "Angular", value: "angular" }
-        ]}
-      />
-    );
-
-    const reactOption = getByRole(RADIO, {
-      name: /react/i
-    });
-
-    const angularOption = getByRole(RADIO, {
-      name: /angular/i
-    });
-
-    await user.click(reactOption);
-    await user.click(angularOption);
-
-    expect(angularOption).toBeChecked();
-    expect(reactOption).not.toBeChecked();
-  });
-
-  it("Should Render the Selected Option", async () => {
-    const { user } = renderWithContext(
-      <RadioButton
-        options={[
-          { label: "React", value: "react" },
-          { label: "Angular", value: "angular" }
-        ]}
-      />
-    );
-
-    const reactOption = getByRole(RADIO, {
-      name: /react/i
-    });
-
-    await user.click(reactOption);
-
-    expect(reactOption).toBeChecked();
-  });
+const errorMsg = "Gender is required";
+const mockValidationSchema = Yup.object().shape({
+  gender: Yup.string().required(errorMsg)
 });
+const fieldName = "gender";
+const options = [
+  { label: "Male", value: "male" },
+  { label: "Female", value: "female" }
+];
 
-describe("<RadioButton.Formik />", () => {
-  it("Should Render only last Selected Option", async () => {
-    const { user } = renderWithContext(formikWrappedRadioButton());
-
-    const reactOption = getByRole(RADIO, {
-      name: /react/i
+describe("<RadioGroup />", () => {
+  const renderRadioGroup = (errors = {}) => {
+    return renderWithFormProvider({
+      onSubmit: vi.fn(),
+      validationSchema: mockValidationSchema,
+      children: (
+        <>
+          <RadioGroup name={fieldName} options={options} required />
+          <Button htmlType="submit">Submit</Button>
+        </>
+      )
     });
+  };
 
-    await user.click(reactOption);
+  it("should render the radio group with correct options", () => {
+    const { getByLabelText } = renderRadioGroup();
 
-    expect(
-      getAllByRole(RADIO, {
-        checked: true
-      }).length
-    ).toBe(1);
+    const maleOption = getByLabelText("Male");
+    const feMaleOption = getByLabelText("Female");
+
+    expect(maleOption).toBeVisible();
+    expect(feMaleOption).toBeVisible();
   });
 
-  it("Should Render only one Selected Option", async () => {
-    const { user } = renderWithContext(formikWrappedRadioButton());
+  it("should allow the user to select an option", async () => {
+    const { user, getByLabelText } = renderRadioGroup();
 
-    const reactOption = getByRole(RADIO, {
-      name: /react/i
-    });
+    const maleOption = getByLabelText("Male");
+    const feMaleOption = getByLabelText("Female");
 
-    const angularOption = getByRole(RADIO, {
-      name: /angular/i
-    });
+    await user.click(maleOption);
+    expect(maleOption).toBeChecked();
+    expect(feMaleOption).not.toBeChecked();
 
-    await user.click(angularOption);
-    await user.click(reactOption);
-
-    expect(
-      getAllByRole(RADIO, {
-        checked: true
-      }).length
-    ).toBe(1);
+    await user.click(feMaleOption);
+    expect(maleOption).not.toBeChecked();
+    expect(feMaleOption).toBeChecked();
   });
 
-  it("Should Render last Selected Option", async () => {
-    const { user } = renderWithContext(formikWrappedRadioButton());
+  it("should display an error message when validation fails", async () => {
+    const { user, getByRole, getByText } = renderRadioGroup();
 
-    const reactOption = getByRole(RADIO, {
-      name: /react/i
-    });
+    const submitBtn = getByRole(DOM_ELEMENT_ROLE.BUTTON);
 
-    const angularOption = getByRole(RADIO, {
-      name: /angular/i
-    });
+    await user.click(submitBtn);
 
-    await user.click(reactOption);
-    await user.click(angularOption);
+    const errMsg = getByText(errorMsg);
 
-    expect(angularOption).toBeChecked();
-    expect(reactOption).not.toBeChecked();
-  });
-
-  it("Should Render the Selected Option", async () => {
-    const { user } = renderWithContext(formikWrappedRadioButton());
-
-    const reactOption = getByRole(RADIO, {
-      name: /react/i
-    });
-
-    await user.click(reactOption);
-
-    expect(reactOption).toBeChecked();
+    expect(errMsg).toBeVisible();
   });
 });

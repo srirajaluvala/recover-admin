@@ -1,43 +1,35 @@
 import React from "react";
-import { Formik } from "formik";
-import Switch, { SwitchProps } from ".";
-import renderWithContext from "../../utils/renderWithContext";
-import { screen } from "@testing-library/react";
+import { renderWithFormProvider } from "../../utils/testUtils";
+import { vi } from "vitest";
+import Switch from ".";
 import { DOM_ELEMENT_ROLE } from "../../../enums/domElementRole.enum";
-import { vi } from 'vitest'
 
-const { getByRole } = screen;
+const fieldName = "toggle";
 
-const getFormikWrappedField = (props?: Omit<SwitchProps, "name">) => (
-  <Formik initialValues={{ active: false }} onSubmit={vi.fn()}>
-    <Switch.Formik name="active" {...props} />
-  </Formik>
-);
+describe("<Switch />", () => {
+  const renderSwitch = () => {
+    return renderWithFormProvider({
+      onSubmit: vi.fn(),
+      children: <Switch name={fieldName} />
+    });
+  };
 
-describe("<SwitchComponent />", () => {
-  it("Should onChange when clicked", async () => {
-    const mockChangeHandler = vi.fn();
-    const { user } = renderWithContext(
-      getFormikWrappedField({ onChange: mockChangeHandler })
-    );
-    const switchField = getByRole(DOM_ELEMENT_ROLE.SWITCH);
-
-    await user.click(switchField);
-
-    expect(mockChangeHandler).toHaveBeenCalledTimes(1);
+  it("should render the switch component", () => {
+    const { getByRole } = renderSwitch();
+    const switchComponent = getByRole(DOM_ELEMENT_ROLE.SWITCH);
+    expect(switchComponent).toBeVisible();
   });
 
-  it("Should be toggled Off if checked is false", async () => {
-    renderWithContext(getFormikWrappedField({ checked: false }));
-    const switchField = getByRole(DOM_ELEMENT_ROLE.SWITCH);
+  it("should toggle the switch when clicked", async () => {
+    const { user, getByRole } = renderSwitch();
+    const switchInput = getByRole(DOM_ELEMENT_ROLE.SWITCH);
 
-    expect(switchField).not.toBeChecked();
-  });
+    expect(switchInput).not.toBeChecked();
 
-  it("Should be toggled On if checked is true", async () => {
-    renderWithContext(getFormikWrappedField({ checked: true }));
-    const switchField = getByRole(DOM_ELEMENT_ROLE.SWITCH);
+    await user.click(switchInput);
+    expect(switchInput).toBeChecked();
 
-    expect(switchField).toBeChecked();
+    await user.click(switchInput);
+    expect(switchInput).not.toBeChecked();
   });
 });

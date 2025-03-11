@@ -1,92 +1,67 @@
-import React, { ComponentProps } from "react";
+import React from "react";
+import * as Yup from "yup";
+import { renderWithFormProvider } from "../../utils/testUtils";
+import { vi } from "vitest";
 import OTPField from ".";
-import renderWithContext from "../../utils/renderWithContext";
-import { screen } from "@testing-library/react";
-import { Form, Formik } from "formik";
 import { DOM_ELEMENT_ROLE } from "../../../enums/domElementRole.enum";
-import { vi } from 'vitest'
+import Button from "../Button";
 
-const { getAllByRole } = screen;
+const fieldName = "otp";
 
-const { TEXT_BOX } = DOM_ELEMENT_ROLE;
-
-const formikWrappedOtpField = (
-  props?: ComponentProps<typeof OTPField.Formik>
-) => (
-  <Formik initialValues={{ otp: "" }} onSubmit={vi.fn()}>
-    <Form>
-      <OTPField.Formik name="otp" {...props} />
-    </Form>
-  </Formik>
-);
-
-describe("<OtpField />", () => {
-  it("Should render 6 number fields by default", async () => {
-    renderWithContext(<OTPField onChange={vi.fn()} />);
-
-    expect(getAllByRole(TEXT_BOX).length).toBe(6);
-  });
-
-  it("Should render n number fields if n is passed as numsInput prop", async () => {
-    const numsInput = 3;
-    renderWithContext(<OTPField numInputs={numsInput} onChange={vi.fn()} />);
-
-    expect(getAllByRole(TEXT_BOX).length).toBe(numsInput);
-  });
-
-  it("Should Call onChange n times based on n typed Characters", async () => {
-    const numsInput = 3;
-    const mockedChangeHandler = vi.fn();
-    const otp: string = new Array(numsInput)
-      .fill(0)
-      .reduce((prev, _, index) => `${prev}${index + 1}`, "");
-
-    const { user } = renderWithContext(
-      <OTPField numInputs={numsInput} onChange={mockedChangeHandler} />
-    );
-
-    const inputFields = screen.getAllByRole(TEXT_BOX);
-
-    for (let i = 0; i < numsInput; i++)
-      await user.type(inputFields[i], otp.charAt(i));
-
-    expect(mockedChangeHandler).toHaveBeenCalledTimes(numsInput);
-  });
-
-  it("Should Call onChange with Typed Value", async () => {
-    const numsInput = 3;
-    const mockedChangeHandler = vi.fn();
-    const otp = new Array(numsInput)
-      .fill(0)
-      .reduce<string>((prev, _, index) => `${prev}${index + 1}`, "");
-    const { user } = renderWithContext(
-      <OTPField numInputs={numsInput} onChange={mockedChangeHandler} />
-    );
-
-    const inputFields = screen.getAllByRole(TEXT_BOX);
-
-    for (let i = 0; i < numsInput; i++)
-      await user.type(inputFields[i], otp.charAt(i));
-
-    for (let i = 0; i < numsInput; i++)
-      expect(mockedChangeHandler).toHaveBeenNthCalledWith(i + 1, otp.charAt(i));
-  });
+const mockValidationSchema = Yup.object().shape({
+  otp: Yup.string().required("OTP is required")
 });
 
-describe("<OtpField.Formik />", () => {
-  it("Should Render Typed Value", async () => {
-    const numsInput = 3;
-    const otp = new Array(numsInput)
-      .fill(0)
-      .reduce<string>((prev, _, index) => `${prev}${index + 1}`, "");
-    const { user } = renderWithContext(formikWrappedOtpField());
+describe("<OTPField />", () => {
+  const renderOTPField = () => {
+    return renderWithFormProvider({
+      validationSchema: mockValidationSchema,
+      onSubmit: vi.fn(),
+      children: (
+        <>
+          <OTPField name={fieldName} numInputs={4} />
+          <Button htmlType="submit">Submit</Button>
+        </>
+      )
+    });
+  };
 
-    const inputFields = screen.getAllByRole(TEXT_BOX);
+  it("should render OTP input field", () => {
+    const { getAllByRole } = renderOTPField();
+    const otpInputs = getAllByRole(DOM_ELEMENT_ROLE.TEXT_BOX);
+    expect(otpInputs.length).toBe(4);
+  });
 
-    for (let i = 0; i < numsInput; i++)
-      await user.type(inputFields[i], otp.charAt(i));
+  it("should update value when user types", async () => {
+    const { user, getAllByRole } = renderOTPField();
+    const otpInputs = getAllByRole(DOM_ELEMENT_ROLE.TEXT_BOX);
 
-    for (let i = 0; i < numsInput; i++)
-      expect(inputFields[i]).toHaveValue(otp.charAt(i));
+    await user.type(otpInputs[0], "1");
+    await user.type(otpInputs[1], "2");
+
+    expect(otpInputs[0]).toHaveValue("1");
+    expect(otpInputs[1]).toHaveValue("2");
+  });
+
+  it("should move focus to the next input when typing", async () => {
+    const { getAllByRole, user } = renderOTPField();
+    const otpInputs = getAllByRole(DOM_ELEMENT_ROLE.TEXT_BOX);
+
+    await user.type(otpInputs[0], "1");
+    expect(document.activeElement).toBe(otpInputs[1]);
+  });
+
+  it("should move focus to the previous input on backspace", async () => {
+    const { getAllByRole, user } = renderOTPField();
+    const otpInputs = getAllByRole(DOM_ELEMENT_ROLE.TEXT_BOX);
+
+    await user.type(otpInputs[0], "1");
+    await user.type(otpInputs[1], "2");
+
+    await user.click(otpInputs[1]);
+    await user.keyboard("{Backspace}");
+
+    expect(otpInputs[1]).toHaveValue("");
+    expect(document.activeElement).toBe(otpInputs[0]);
   });
 });

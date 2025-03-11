@@ -1,70 +1,63 @@
 import React from "react";
-import { screen } from "@testing-library/react";
-import { Formik } from "formik";
-import { User } from "../../../models/user.model";
-import InputField from ".";
-import renderWithContext from "../../utils/renderWithContext";
+import { vi } from "vitest";
+import Input, { InputProps } from ".";
 import * as Yup from "yup";
-import { INPUT_TYPE } from "../../../enums/inputType";
+import { renderWithFormProvider } from "../../utils/testUtils";
 import { DOM_ELEMENT_ROLE } from "../../../enums/domElementRole.enum";
-import { vi } from 'vitest'
 
-const { getByRole, getByText, getByPlaceholderText, queryByText } = screen;
+const INPUT_TEST_CONSTANTS = {
+  errorMsg: "Name is required field",
+  placeholder: "placeHolder",
+  userInput: "test",
+  inputName: "userName"
+};
 
-const validationSchema = Yup.object().shape({
-  email: Yup.string().email().required().label("Email"),
+const mockValidationSchema = Yup.object().shape({
+  [INPUT_TEST_CONSTANTS.inputName]: Yup.string().required(INPUT_TEST_CONSTANTS.errorMsg)
 });
 
-const getFormikWrappedField = () => (
-  <Formik
-    initialValues={new User()}
-    validationSchema={validationSchema}
-    onSubmit={vi.fn()}
-  >
-    <InputField
-      name="email"
-      type={INPUT_TYPE.EMAIL}
-      placeholder="Enter Email"
-    />
-  </Formik>
-);
+const renderInputField = (props: Partial<InputProps> = {}) => {
+  return renderWithFormProvider({
+    validationSchema: mockValidationSchema,
+    onSubmit: vi.fn(),
+    children: <Input {...props} name={INPUT_TEST_CONSTANTS.inputName} />
+  });
+};
 
-describe("<InputField />", () => {
-  it.each([["Email must be a valid email", "Email is a required field"]])(
-    "Should not have any validation error when input loads",
-    async (errorMessage) => {
-      // Arrange
-      renderWithContext(getFormikWrappedField());
+describe("<Input />", () => {
+  it("should render placeholder if provided", async () => {
+    const inputProps = { placeholder: INPUT_TEST_CONSTANTS.placeholder };
 
-      // Assert
-      expect(queryByText(errorMessage)).toBeNull();
-    }
-  );
+    const { getByPlaceholderText } = renderInputField(inputProps);
 
-  it("Should have validation error when input is empty", async () => {
-    // Arrange
-    const { user } = renderWithContext(getFormikWrappedField());
-    const input = getByRole(DOM_ELEMENT_ROLE.TEXT_BOX);
+    const placeholderText = getByPlaceholderText(INPUT_TEST_CONSTANTS.placeholder);
 
-    // Act
-    // Simulate Blur Event
-    await user.click(input);
-    await user.click(document.body);
-
-    // Assert
-    expect(getByText(/Email is a required field/i)).toBeInTheDocument();
+    expect(placeholderText).toBeVisible();
   });
 
-  it("Should have validation error when input value is invalid", async () => {
-    // Arrange
-    const { user } = renderWithContext(getFormikWrappedField());
-    const input = getByPlaceholderText(/Enter Email/i);
+  it("should be able to type in the input field", async () => {
+    const { getByRole, user } = renderInputField();
 
-    // Act
-    await user.type(input, "test");
-    await user.click(document.body);
+    const input = getByRole(DOM_ELEMENT_ROLE.TEXT_BOX);
 
-    // Assert
-    expect(getByText(/Email must be a valid email/i)).toBeInTheDocument();
+    await user.type(input, INPUT_TEST_CONSTANTS.userInput);
+
+    expect(input).toHaveValue(INPUT_TEST_CONSTANTS.userInput);
+  });
+
+  it("should show error if exists", async () => {
+    const inputProps = { required: true };
+
+    const { getByRole, user, getByText } = renderInputField(inputProps);
+
+    const input = getByRole(DOM_ELEMENT_ROLE.TEXT_BOX);
+
+    await user.click(input);
+
+    await user.tab();
+
+    const errMsg = getByText(INPUT_TEST_CONSTANTS.errorMsg);
+
+    expect(errMsg).toBeVisible();
   });
 });
