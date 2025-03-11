@@ -12,19 +12,20 @@ import { HtmlButtonType } from "../../enums/buttonType";
 const LoginForm = () => {
   const { navigateToHome } = useRedirect();
 
-  const { TITLE, INPUT_FIELDS, BUTTON } = AuthConstants.LOGIN_FORM;
+  const { title, fields, submitButton } = AuthConstants.LoginForm;
 
   const handleSubmit = () => navigateToHome();
+
   return (
     <div className={styles.loginForm}>
-      <h1>{TITLE}</h1>
+      <h1>{title}</h1>
       <div>
         <Form onSubmit={handleSubmit} validationSchema={loginValidation}>
-          {INPUT_FIELDS.map(({ TYPE, NAME, PLACEHOLDER }) => (
-            <InputField type={TYPE} name={NAME} placeholder={PLACEHOLDER} />
+          {fields.map(({ type, name, placeholder }) => (
+            <InputField key={name} type={type} name={name} placeholder={placeholder} />
           ))}
 
-          <Button htmlType={HtmlButtonType.SUBMIT}>{BUTTON.TEXT}</Button>
+          <Button htmlType={HtmlButtonType.SUBMIT}>{submitButton.Text}</Button>
         </Form>
       </div>
     </div>
