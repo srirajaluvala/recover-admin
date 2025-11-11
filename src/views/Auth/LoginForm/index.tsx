@@ -1,34 +1,45 @@
-import React from "react";
-import InputField from "../../../shared/components/InputField";
-import { Button } from "antd";
-import UserService from "../../../services/AuthService/auth.service";
-import { AuthConstants } from "../../../constants/auth";
-import Form from "../../../shared/components/Form";
-import loginFormValidation from "../../LoginForm/loginForm.validation";
-
+import { Button } from 'antd'
+import { AuthConstants } from 'src/constants/auth'
+import { useLoginMutation } from 'src/services/useAuthService'
+import useRedirect from 'src/shared/hooks/useRedirect'
+import Form from 'src/shared/components/Form'
+import InputField from 'src/shared/components/InputField'
+import { validationSchema } from './LoginValidation'
 interface User {
-  email: string;
-  password: string;
+  email: string
+  password: string
 }
 
+const { INITIAL_VALUES, INPUT_FIELDS, BUTTON } = AuthConstants.LOGIN_FORM
 const LoginForm = () => {
-  const { loading, loginUser } = UserService();
+  const { redirectToHome } = useRedirect()
+  const { mutate: login, isPending: loading } = useLoginMutation()
 
-  const { INPUT_FIELDS, BUTTON } = AuthConstants.LOGIN_FORM;
-
-  const onSubmit = (user: User) => loginUser(user);
+  const onSubmit = (user: User) => {
+    login(user, {
+      onSuccess: () => {
+        redirectToHome()
+      },
+    })
+  }
 
   return (
     <div>
-      <Form onSubmit={onSubmit} validationSchema={loginFormValidation}>
+      <Form
+        defaultValues={INITIAL_VALUES}
+        onSubmit={onSubmit}
+        validationSchema={validationSchema}
+      >
         {() => (
           <>
             {INPUT_FIELDS.map(({ TYPE, NAME, PLACEHOLDER }) => (
-              <div key={NAME} style={{ margin: "10px" }}>
-                <InputField type={TYPE} name={NAME} placeholder={PLACEHOLDER} />
-              </div>
+              <InputField
+                key={NAME}
+                type={TYPE}
+                name={NAME}
+                placeholder={PLACEHOLDER}
+              />
             ))}
-
             <Button htmlType={BUTTON.TYPE} loading={loading}>
               {BUTTON.TEXT}
             </Button>
@@ -36,7 +47,7 @@ const LoginForm = () => {
         )}
       </Form>
     </div>
-  );
-};
+  )
+}
 
-export default LoginForm;
+export default LoginForm

@@ -1,14 +1,11 @@
-import React from "react";
-import Navbar from "../../shared/components/Navbar";
-
-const Home = (props: any) => {
-    return (
-        <div>
-            <Navbar />
-            Home Page
-          
-        </div>
-    )
+import Navbar from 'src/shared/components/Navbar'
+const Home = () => {
+  return (
+    <div>
+      <Navbar />
+      Home Page
+    </div>
+  )
 }
 
-export default Home;
+export default Home

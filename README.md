@@ -1,95 +1,636 @@
-#React/Typescript/Antd vrfi-ecom-staffing
+# React 19 + TypeScript + Ant Design Boilerplate
 
-In the project directory, you can run:
+A production-ready React 19 boilerplate with TypeScript, Vite 6, Ant Design 5, and comprehensive testing setup using Vitest. This project includes modern development tooling, pre-configured linting, formatting, and Git hooks for maintaining code quality.
 
-### `npm i` followed by `npm start`
+## Tech Stack
 
-### For Running Testcases you can run
+### Core
 
-`npm run test`
+- **React 19.0.0** - Latest React with modern JSX runtime
+- **TypeScript 5.7.2** - Type-safe development with strict mode
+- **Vite 6.4.1** - Fast build tool and dev server with HMR
+- **Ant Design 5.22.5** - Enterprise UI component library with 50+ components
+- **React Router DOM 7.1.1** - Declarative routing for React
 
-### For dev builds you can run
+### State & Data Management
 
-`npm run build`
+- **React Query 5.90.6** (`@tanstack/react-query`) - Server state management with caching
+- **React Hook Form 7.54.2** - Performant forms with easy validation
+- **Yup 1.6.0** - Schema validation for forms
+- **React Context API** - Global client state management
 
-### For staging builds you can run
+### Development & Testing
 
-`npm run build:staging`
+- **Vitest 4.0.7** - Fast unit testing framework with Vite integration
+- **Testing Library** - React component testing utilities
+- **Oxlint 1.26.0** - Fast, Rust-based linter
+- **Prettier 3.6.2** - Opinionated code formatter
+- **Husky 9.1.7** - Git hooks for pre-commit quality checks
 
-### For production builds you can run
+### Additional Libraries
 
-`npm run build:production`
+- **Axios 1.7.9** - Promise-based HTTP client with interceptors
+- **Serializr 3.0.2** - Object serialization/deserialization for API responses
+- **Day.js 1.11.13** - Lightweight date manipulation library
+- **SASS 1.83.0** - CSS preprocessor with modern `@use` syntax
 
-## Project directory structure
+### Package Manager
 
-### `src/assets`
+- **PNPM** - Fast, disk space efficient package manager with strict dependencies
 
-Contains images and icons
+## Getting Started
+
+### Installation
+
+```bash
+pnpm install
+```
+
+### Development
+
+```bash
+pnpm dev                 # Start dev server on port 3000
+pnpm dev:staging         # Start with staging environment
+pnpm dev:production      # Start with production environment
+```
+
+### Testing
+
+```bash
+pnpm test               # Run tests in watch mode
+pnpm coverage           # Generate test coverage report
+```
+
+### Building
+
+```bash
+pnpm build              # Production build (TypeScript check + Vite build)
+pnpm build:staging      # Build with staging environment
+pnpm build:production   # Build with production environment
+```
+
+### Linting & Formatting
+
+```bash
+pnpm lint               # Run Oxlint
+pnpm lint:fix           # Auto-fix linting issues
+pnpm format             # Format code with Prettier
+pnpm lint:all           # Run Oxlint and Prettier check
+pnpm lint:fix:all       # Auto-fix with Oxlint and format with Prettier
+```
+
+### Other Commands
+
+```bash
+pnpm prepare            # Setup Husky Git hooks (runs automatically after install)
+```
+
+## Architecture
+
+### State Management
+
+This project uses **React Context API** for global state management:
+
+- **AuthContext** (`src/context/AuthContext/`) - Manages authentication state and user information
+  - Provides `useAuth()` hook with `authenticated`, `user`, and `setAuthenticated()`
+  - Used throughout the app for authentication checks
+
+### Data Fetching & API
+
+- **React Query** (`@tanstack/react-query`) - Server state management with automatic caching, refetching, and background updates
+- **Axios Instance** (`src/interceptor/axiosInstance.ts`) - Centralized HTTP client with:
+  - Request interceptor that automatically adds Authorization header from localStorage
+  - Response interceptor that normalizes responses and handles 401 errors (auto-logout)
+  - Base URL configuration via `ApiRoutes.BASE_URL`
+- **Service Hooks** (`src/services/`) - Custom hooks that wrap React Query:
+  - `useAuthService` - Authentication operations (login, logout, session management)
+  - `useAttachmentService` - File upload/download operations with progress tracking
+  - Each service returns React Query mutations/queries with built-in loading, error states
+
+### Form Management
+
+- **React Hook Form** - Form state management with Yup validation
+- **Custom Form Component** (`src/shared/components/Form/`) - Wraps React Hook Form with Ant Design components
+- **Form Fields** - Pre-built components that integrate with React Hook Form:
+  - `InputField`, `DropdownField`, `DatePickerField`, `OTPField`, `Switch`, `Radio`, `Checkbox`
+
+### Routing
+
+- **React Router DOM v7** - Client-side routing
+  - `src/routes/routeConstants/appRoutes.ts` - Frontend route paths
+  - `src/routes/routeConstants/apiRoutes.ts` - Backend API endpoints
+  - HOC components for protected routes (`requireAuth`, `requireNetwork`)
+
+## Project Directory Structure
+
+### `src/constants/`
+
+Application-wide constants and configuration values
+
+### `src/context/`
+
+React Context providers for global state (AuthContext)
 
 ### `src/enums/`
 
-Contains all enumerators used in the application
+TypeScript enumerators (DOM element roles, loader sizes, etc.)
 
 ### `src/interceptor/`
 
-Contains `axiosInterceptor` for API requests and responses.
+Axios interceptor for request/response handling with authentication tokens
 
 ### `src/models/`
 
-Contains all the models with the backend alias used in the application.
+Data models with serializr decorators for API response mapping
 
 ### `src/routes/`
 
-Contains all the Application routes and API endpoints.
+Application routes and API endpoint definitions
 
 ### `src/services/`
 
-Contains all the services which in-turn has the corresponding API calls.
+Service layer with custom React Query hooks:
 
-### `src/shared/components/`
+- `useAuthService` - Authentication service hook
+- `useAttachmentService` - File attachment service hook
 
-Contains Reusable/shared components (Eg: `InputField`, `DropdownField`)
+### `src/shared/`
 
-### `src/shared/utils/`
+Reusable shared resources across the application
 
-Contains helper methods like `jsonToFormDataConverter` and `createReducer`
+#### `src/shared/components/`
 
-### `src/shared/validation/`
+Reusable UI components - each includes implementation, tests, and styles:
 
-Contains generic utilities for Yup Validations.
+- **Forms**: Button, Checkbox, DatePickerField, DropdownField, FileUpload, Form, InputField, OTPField, Radio, SearchField, Switch
+- **Layout**: Accordion, BreadCrumb, Drawer, Modal, Navbar, Stepper, Table, Tabs, Timeline, Tooltip
+- **Feedback**: DeleteModal, Error, Loader, Notification, Offline, Skeleton
+- **Display**: CustomAvatar, RestrictedAccess
+- **HOC**: requireAuth, requireNetwork
 
-### `src/store/actions/`
+#### `src/shared/hooks/`
 
-Contains all action dispatchers to reducers.
+Custom React hooks for reusable logic across components:
 
-### `src/store/containers/`
+- `useAuth` - Access authentication context (authenticated state, user info)
+- Custom hooks for common patterns (form handling, API calls, etc.)
 
-Contains all container files which maps the store props and action dispatchers to application components.
+#### `src/shared/types/`
 
-### `src/store/definitions/`
+Shared TypeScript type definitions and interfaces used across the application
 
-Contains all action definition constants
+#### `src/shared/utils/`
 
-### `src/store/reducers/`
+Helper utilities and functions:
 
-Contains all reducers which mutates the properties of application store. The `appReducer` combines all the other reducers and passed to the root component
+- `renderWithContext` - Test utility for rendering components with providers (Router, Context, Form)
+- Additional helper functions for common operations
+
+#### `src/shared/validation/`
+
+Yup validation schemas and utilities:
+
+- Reusable validation rules (email, password, phone number patterns)
+- Common validation schemas that can be composed
+- Custom validators for specific business logic
 
 ### `src/styles/`
 
-Contains reusable styles and variables used across the application
+Global SCSS styles, variables, mixins, and fonts using modern `@use` syntax
 
 ### `src/views/`
 
-Contains presentational components. Each component has its own `.tsx` and `.scss` files
+Page-level components (screens/pages) with their own `.tsx` and `.scss` files. Each view represents a distinct page in the application.
 
-### `src/shared/components/StripePayment`
+## Key Features & Patterns
 
-This directory houses components related to Stripe payments, with comments provided for reference. Each component corresponds to specific elements required for Stripe payments. As your project evolves and new requirements emerge, you can utilize or customize these components as needed.
+### Authentication Flow
 
-Feel free to explore and integrate the appropriate elements based on your specific payment processing needs.
+1. User logs in via `useAuthService` hook
+2. JWT token stored in localStorage
+3. Axios interceptor automatically adds token to all requests
+4. `requireAuth` HOC protects routes that need authentication
+5. 401 responses trigger automatic logout and redirect to login
 
-### `src/services/StripeService`
+### Form Handling Pattern
 
-This module encapsulates essential methods for managing Stripe payments, including the creation of payment methods and confirmation of payment intents. It serves as a foundational component for handling various payment flows. As your payment requirements evolve, consider extending this service by adding new methods to accommodate specific scenarios.
+```typescript
+// Using the Form component with validation
+<Form
+  defaultValues={{ email: "", password: "" }}
+  validationSchema={loginSchema}
+  onSubmit={async (data) => {
+    await loginMutation.mutateAsync(data);
+  }}
+>
+  {(methods) => (
+    <>
+      <InputField name="email" type="email" placeholder="Email" />
+      <InputField name="password" type="password" placeholder="Password" />
+      <Button htmlType="submit">Login</Button>
+    </>
+  )}
+</Form>
+```
 
-Feel free to customize this service to align with your application's evolving payment processing needs.
+### API Integration Pattern
+
+```typescript
+// Service hook pattern
+const useAuthService = () => {
+  const loginMutation = useMutation({
+    mutationFn: (credentials: LoginData) =>
+      axiosInstance.post('/auth/login', credentials),
+    onSuccess: (response) => {
+      localStorage.setItem('token', response.data.token)
+      setAuthenticated(true)
+    },
+  })
+
+  return { loginMutation }
+}
+```
+
+### Model Serialization
+
+```typescript
+// Using serializr for API response mapping
+class User {
+  @serializable(alias('user_id', primitive()))
+  id: string
+
+  @serializable(alias('email_address', primitive()))
+  email: string
+}
+
+// In API call
+const response = await axiosInstance.get('/users/me')
+const user = deserialize(User, response.data)
+```
+
+### Protected Routes
+
+```typescript
+// Using requireAuth HOC
+const ProtectedPage = requireAuth(MyPage, {
+  allowedRoles: ['admin', 'user']
+})
+
+// In router
+<Route path="/dashboard" element={<ProtectedPage />} />
+```
+
+### Code Splitting
+
+The build automatically splits code into optimized chunks:
+
+- Core React libraries cached separately for better browser caching
+- Ant Design components in separate chunk to reduce main bundle size
+- Form libraries isolated for pages that don't use forms
+- Application code split by route (lazy loading)
+
+### Testing Components
+
+```typescript
+// Use customRender for consistent test setup
+const { user } = customRender(<MyComponent />, {
+  withRouter: true, // Wrap with MemoryRouter
+  withContext: true, // Wrap with Context providers
+  withForm: true, // Wrap with Form component
+  formProps: { defaultValues: {} },
+});
+
+await user.click(screen.getByRole("button"));
+expect(screen.getByText("Success")).toBeInTheDocument();
+```
+
+## Testing Standards
+
+This project follows specific testing standards for consistency and maintainability.
+
+### Test Structure
+
+All tests should follow this structure:
+
+1. **Import Organization** - Group imports logically
+2. **Constants Section** - Define all test constants (field names, messages)
+3. **Mock Data Section** - Define mock values, schemas, and handlers
+4. **Mock Form Props** - Consolidated form configuration
+5. **Setup Functions** - Reusable setup functions for each test scenario
+6. **Test Suites** - Organized with describe blocks
+
+### Setup Functions Pattern
+
+Create reusable setup functions that return commonly used elements:
+
+```typescript
+// Setup for standalone component
+const setupStandaloneComponent = (props = {}) => {
+  const renderResult = customRender(<Component {...props} />, {
+    withRouter: false,
+    withContext: false,
+  });
+
+  return {
+    ...renderResult,
+    input: getByRole(DOM_ELEMENT_ROLE.TEXT_BOX),
+  };
+};
+
+// Setup for component with Form
+const setupComponentWithForm = (props = {}) => {
+  const renderResult = customRender(
+    <Component.Formik name={FIELD_NAME} {...props} />,
+    {
+      withForm: true,
+      formProps: mockFormProps,
+    }
+  );
+
+  return {
+    ...renderResult,
+    input: getByRole(DOM_ELEMENT_ROLE.TEXT_BOX),
+  };
+};
+```
+
+### customRender Options
+
+The `customRender` utility provides flexible wrapper options:
+
+- `withRouter` (default: true) - Wrap with MemoryRouter
+- `withContext` (default: true) - Wrap with Context providers
+- `withForm` (default: false) - Wrap with Form component
+- `formProps` - Form configuration when withForm is true
+
+### Best Practices
+
+1. Use constants for repetitive values
+2. Create setup functions for each test scenario
+3. Mock all external dependencies at the top
+4. Clear mocks in `beforeEach` if needed
+5. Use descriptive test names
+6. Follow AAA pattern: Arrange, Act, Assert
+7. Extract helper functions for complex operations
+8. Return commonly used elements from setup functions
+
+See test files in `src/shared/components/` for examples.
+
+## Configuration
+
+### Environment Variables
+
+The project supports multiple environments using `env-cmd`:
+
+- **`.env`** - Default environment variables (local development)
+- **`.env.staging`** - Staging environment configuration
+- **`.env.production`** - Production environment configuration
+
+Environment variables must be prefixed with `VITE_` to be accessible in the application via `import.meta.env.VITE_*`.
+
+Example `.env` file:
+
+```bash
+VITE_API_BASE_URL=http://localhost:3001/api
+VITE_APP_NAME=My App
+VITE_UNDER_DEVELOPMENT=true
+```
+
+### Prettier Configuration
+
+Code formatting is managed by Prettier with the following settings (`.prettierrc`):
+
+```json
+{
+  "semi": false, // No semicolons
+  "singleQuote": true, // Single quotes for strings
+  "trailingComma": "all" // Trailing commas everywhere possible
+}
+```
+
+Run `pnpm format` to format all files according to these rules.
+
+### TypeScript Configuration
+
+Key TypeScript compiler options (`tsconfig.json`):
+
+- **JSX**: `react-jsx` (React 17+ new JSX transform, no need to import React)
+- **Module Resolution**: `bundler` (optimized for Vite)
+- **Strict Mode**: Enabled for maximum type safety
+- **Path Aliases**: `src/*` for absolute imports
+- **Experimental Decorators**: Enabled for serializr models
+- **Types**: Includes Vite, Vitest, and Testing Library types
+
+### Vite Configuration
+
+Build and development server settings (`vite.config.ts`):
+
+- **Dev Server**: Runs on port 3000
+- **Build Output**: `build/` directory
+- **Code Splitting**: Manual chunks for optimal loading
+  - `react-vendor`: React, React-DOM, React Router (~46 kB)
+  - `antd-vendor`: Ant Design and icons (~1 MB)
+  - `form-vendor`: React Hook Form and Yup (~75 kB)
+- **Plugins**: React, TypeScript paths, SVGR for SVG imports
+- **SCSS**: Modern compiler API with path aliases
+- **Test Setup**: Vitest configured with jsdom, coverage via v8
+
+### SCSS Path Aliases
+
+The project includes SCSS path aliases for importing shared styles:
+
+```typescript
+// Available in TypeScript and SCSS files
+@scssVariables   // → src/styles/variables.scss
+@scssHelpers     // → src/styles/helpers.scss
+@scssAntOverrides // → src/styles/antOverrides.scss
+@scssMain        // → src/styles/main.scss
+```
+
+Usage in SCSS:
+
+```scss
+@use '@scssVariables' as *;
+```
+
+### Git Hooks (Husky)
+
+Pre-commit hook (`.husky/pre-commit`) automatically runs:
+
+```bash
+pnpm lint:all  # Oxlint + Prettier check
+```
+
+This ensures all committed code passes linting and formatting checks. The hook is automatically installed when running `pnpm install`.
+
+## Linting Configuration
+
+This project uses **Oxlint** for fast, efficient linting of TypeScript and React code. The configuration is defined in `.oxlintrc.json`.
+
+### Running Linting
+
+- `pnpm lint` - Run Oxlint on the entire project
+- `pnpm lint:fix` - Automatically fix linting issues where possible
+
+### Oxlint Rules Explained
+
+#### React Rules
+
+- **`react/rules-of-hooks` (error)** - Enforces React Hooks rules to prevent common mistakes. Hooks must be called in the same order on every render and only at the top level (not in loops, conditions, or nested functions).
+
+- **`react/exhaustive-deps` (warn)** - Validates dependencies array in `useEffect`, `useMemo`, and `useCallback`. Warns about missing or unnecessary dependencies to prevent stale closures.
+
+- **`react/no-danger` (warn)** - Prevents usage of dangerous JSX props like `dangerouslySetInnerHTML`. These can expose the app to XSS attacks if not handled carefully.
+
+- **`react/no-direct-mutation-state` (error)** - Prevents direct mutation of `this.state` in class components. State should only be updated via `setState()` to ensure proper re-rendering.
+
+- **`react/no-deprecated` (warn)** - Prevents usage of deprecated React APIs. Helps maintain compatibility with future React versions.
+
+- **`react/no-unknown-property` (error)** - Prevents usage of unknown DOM properties. Catches typos in DOM property names (e.g., 'class' instead of 'className').
+
+- **`react/react-in-jsx-scope` (off)** - Disabled because React 17+ with new JSX transform doesn't require React to be in scope.
+
+#### TypeScript Rules
+
+- **`@typescript-eslint/no-unused-vars` (warn)** - Warns about unused variables to keep code clean. Helps identify dead code and potential bugs.
+
+- **`@typescript-eslint/no-explicit-any` (warn)** - Warns about explicit 'any' types. Using 'any' bypasses TypeScript's type checking and should be avoided when possible.
+
+- **`@typescript-eslint/no-non-null-assertion` (warn)** - Prevents non-null assertions (`!.`) in production code. Can lead to runtime errors if the value is actually null/undefined.
+
+#### General JavaScript/TypeScript Rules
+
+- **`no-console` (warn)** - Prevents usage of console statements in production. Console logs should be removed or replaced with proper logging.
+
+- **`no-debugger` (error)** - Prevents usage of debugger statements. Debugger statements should never be committed to production code.
+
+- **`no-duplicate-imports` (warn)** - Warns about duplicate imports from the same module. Helps keep imports organized and reduces bundle size.
+
+- **`no-unreachable` (error)** - Prevents unreachable code after return, throw, continue, and break statements. Indicates dead code that should be removed.
+
+- **`eqeqeq` (error)** - Requires using `===` and `!==` instead of `==` and `!=`. Prevents type coercion bugs and makes comparisons more predictable.
+
+- **`no-eval` (error)** - Prevents the use of `eval()` function. `eval()` is dangerous as it executes arbitrary code and can be exploited.
+
+- **`no-shadow` (warn)** - Prevents variable declarations from shadowing variables in outer scope. Helps avoid confusion and potential bugs from variable name reuse.
+
+#### Async/Promise Rules
+
+- **`no-promise-executor-return` (error)** - Requires proper handling of Promise rejections. Prevents unhandled promise rejections that can cause silent failures.
+
+- **`require-await` (warn)** - Requires await in async functions. An async function without await is usually a mistake.
+
+#### Import/Export Rules
+
+- **`no-duplicate-exports` (error)** - Prevents duplicate exports. Multiple exports of the same name will cause errors.
+
+### Ignored Patterns
+
+The following files and directories are excluded from linting:
+
+- `dist/` - Production build output
+- `build/` - Alternative build output directory
+- `coverage/` - Test coverage reports
+- `node_modules/` - Third-party dependencies
+- `*.config.js` - Configuration files (vite, vitest, etc.)
+- `*.config.ts` - TypeScript configuration files
+- `**/*.test.tsx` - Test files (already validated by TypeScript)
+- `**/*.test.ts` - TypeScript test files
+- `setupTests.ts` - Test setup file
+
+## React 19 Specific Features
+
+This boilerplate is built for React 19 and takes advantage of its latest features:
+
+### New JSX Transform
+
+- No need to `import React` in component files
+- JSX is handled automatically by the `react-jsx` runtime
+- Smaller bundle sizes and faster builds
+
+### Modern Hooks
+
+- Uses React 19's improved hook implementations
+- Optimized `useEffect`, `useMemo`, and `useCallback` behavior
+- Better TypeScript inference for hooks
+
+### Component Patterns
+
+- `createRoot` from `react-dom/client` (not legacy `ReactDOM.render`)
+- Proper type definitions with `React.ReactNode` for children
+- Event handlers use React 19's improved event types
+
+### Type Imports
+
+- Import types from `antd/es/*` instead of deprecated paths
+- Use `import type { }` for type-only imports to optimize bundles
+- Avoid importing from internal Ant Design packages (like `rc-*`)
+
+## Browser Support
+
+Based on `browserslist` configuration in `package.json`:
+
+### Production
+
+- Coverage for > 0.2% of global browser usage
+- Excludes dead browsers and Opera Mini
+- Modern browser features (ES6+, async/await, fetch, etc.)
+
+### Development
+
+- Latest Chrome, Firefox, and Safari versions
+- Optimized for modern development experience
+- Fast refresh and HMR support
+
+## Project Structure Best Practices
+
+### Adding New Features
+
+1. **Create service hook** in `src/services/` for API interactions
+2. **Define models** in `src/models/` with serializr decorators
+3. **Build UI components** in `src/shared/components/` (if reusable) or directly in views
+4. **Add validation** in `src/shared/validation/` for form schemas
+5. **Write tests** alongside components following testing standards
+6. **Update routes** in `src/routes/` if adding new pages
+
+### Component Guidelines
+
+- Keep components small and focused (Single Responsibility Principle)
+- Use TypeScript for all files (strict mode enabled)
+- Co-locate tests and styles with components
+- Extract reusable logic into custom hooks
+- Use React Hook Form for all forms
+- Leverage React Query for server state
+
+### Styling Guidelines
+
+- Use SCSS modules for component-specific styles
+- Import shared variables/mixins using `@use` syntax
+- Follow BEM naming convention for class names
+- Use Ant Design theme tokens for consistency
+- Avoid inline styles except for dynamic values
+
+### State Management Guidelines
+
+- **Server State**: Use React Query (`useQuery`, `useMutation`)
+- **Global Client State**: Use Context API (like AuthContext)
+- **Local Component State**: Use `useState`, `useReducer`
+- **Form State**: Use React Hook Form
+- **URL State**: Use React Router's `useSearchParams`, `useParams`
+
+## Contributing
+
+When contributing to this project:
+
+1. **Follow the code style** enforced by Prettier and Oxlint
+2. **Write tests** for all new components and features
+3. **Update documentation** when adding new patterns or features
+4. **Use conventional commits** for clear git history
+5. **Ensure all tests pass** before committing (`pnpm test`)
+6. **Check build succeeds** before creating PRs (`pnpm build`)
+
+The pre-commit hook will automatically check linting and formatting, but you should also:
+
+- Run `pnpm coverage` to ensure adequate test coverage
+- Test your changes in different browsers if UI-related
+- Review the build output size if adding new dependencies

@@ -1,11 +1,11 @@
-import React from "react";
-import AuthRouter from "../authRouters";
-
-
+import { Outlet } from 'react-router-dom'
 const AuthWrapper = () => {
-    return (
-        <AuthRouter />
-    )
+  return (
+    <div>
+      AuthLayout
+      <Outlet />
+    </div>
+  )
 }
 
-export default AuthWrapper;
+export default AuthWrapper
