@@ -1,51 +1,69 @@
-import React, { useContext, createContext, useMemo, useState, Dispatch, SetStateAction } from "react";
-import { User } from "../../models/user.model";
-
-export interface AuthState {
-  authenticated?: boolean;
-  user?: User;
+import { createContext, useState } from 'react'
+import { LocalStorage } from 'src/enums/localStorage'
+import { User } from 'src/models/user.model'
+interface AuthState {
+  authenticated?: boolean
+  user?: User
+}
+const { ACCESS_TOKEN, REFRESH_TOKEN, USER } = LocalStorage
+interface AuthContextValues extends AuthState {
+  setAuthenticated?: (user?: User) => void
+  setUnauthenticated?: () => void
+  setUserDetails?: (updatedUser: Partial<User>) => void
 }
 
-type SetAuthState = Dispatch<SetStateAction<AuthState>>;
+const AuthContext = createContext<AuthContextValues>({})
 
-type AuthContentProps = [AuthState, SetAuthState];
-
-// Define the default context state
-const initialValues: AuthState = {
-  authenticated: false,
-  user: new User(),
-};
-
-// Create the context
-const AuthContent: any = createContext({});
-
-// Create method to use context
-const AuthContext = () => {
-  const context = useContext<AuthContentProps>(AuthContent);
-  if (!context) {
-    throw new Error(`useMeContext must be used within a MeContextProvider`);
+const AuthProvider = (ownProps: { children: React.ReactNode }) => {
+  const initialValues: AuthState = {
+    authenticated: !!localStorage.getItem(ACCESS_TOKEN) || false,
+    user: new User(),
   }
-  const [auth, setAuth] = context;
-  
+
+  const [auth, setAuth] = useState<AuthState>(initialValues)
+
+  const { authenticated, user } = auth
+
   const setAuthenticated = (user?: User) => {
+    const refreshToken = user?.refreshToken
+    const accessToken = user?.accessToken
+    if (refreshToken) localStorage.setItem(REFRESH_TOKEN, refreshToken)
+    if (accessToken) localStorage.setItem(ACCESS_TOKEN, accessToken)
+    if (user) localStorage.setItem(USER, JSON.stringify(user))
     setAuth((auth) => ({
       ...auth,
       authenticated: true,
       user,
-    }));
-  };
+    }))
+  }
 
-  return {
-    ...auth,
-    setAuthenticated
-  };
-};
+  const setUnauthenticated = () => {
+    localStorage.clear()
+    setAuth({ user: undefined, authenticated: false })
+  }
 
-// Create the context provider
-const AuthProvider = (ownProps: any) => {
-  const [auth, setAuth] = useState<AuthState>(initialValues);
-  const value = useMemo(() => [auth, setAuth], [auth]);
-  return <AuthContent.Provider value={value} {...ownProps} />;
+  const setUserDetails = (updatedUser: Partial<User>) => {
+    setAuth((auth) => ({
+      ...auth,
+      user: {
+        ...auth.user,
+        ...updatedUser,
+      },
+    }))
+  }
+
+  return (
+    <AuthContext.Provider
+      value={{
+        authenticated,
+        user,
+        setAuthenticated,
+        setUnauthenticated,
+        setUserDetails,
+      }}
+      {...ownProps}
+    />
+  )
 }
 
-export { AuthProvider, AuthContext };
+export { AuthContext, AuthProvider }

@@ -1,9 +1,14 @@
-import {serializable, alias, primitive} from 'serializr';
-
+import { serializable } from 'serializr'
 export class User {
-    @serializable(alias('email', primitive()))
-    email?: string;
+  @serializable
+  email?: string
 
-    @serializable(alias('password', primitive()))
-    password?: string;
+  @serializable
+  password?: string
+
+  @serializable
+  refreshToken?: string
+
+  @serializable
+  accessToken?: string
 }

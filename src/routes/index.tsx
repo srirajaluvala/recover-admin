@@ -1,53 +1,72 @@
-import React, { FC, useContext, useEffect } from "react";
-import {
-  Routes,
-  Route,
-  BrowserRouter,
-  Navigate,
-} from "react-router-dom";
-import AuthWrapper from "../views/Auth/AuthWrapper";
-import isAuthenticated from "../shared/components/HOC/requireAuth";
-import Home from "../views/Home";
-import { RouterProps } from "../shared/types/route.type";
-import AppComponents from "../views/AppComponents";
-import { AppRoutes } from "./routeConstants/appRoutes";
+import { Suspense } from 'react'
+import { Route, Routes } from 'react-router-dom'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { AppRoutes } from 'src/routes/routeConstants/appRoutes'
+import PrivateRoute from 'src/routes/private-route'
+import PublicRoute from 'src/routes/public-route'
+import { RouteProps } from 'src/shared/types/route.type'
+import AppComponents from 'src/views/AppComponents'
+import AuthWrapper from 'src/views/Auth/AuthWrapper'
+import LoginForm from 'src/views/Auth/LoginForm'
+import Home from 'src/views/Home'
+const { AUTH, APP_COMPONENTS } = AppRoutes
+const { LOGIN } = AUTH
 
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      retry: 1,
+      refetchOnWindowFocus: false,
+    },
+  },
+})
+
+const renderRoutes = (routes: RouteProps[], parentPath = '') => {
+  return routes.map(({ path, element, children }, index) => {
+    const uniqueKey = `${parentPath}-${index}`
+    return (
+      <Route key={uniqueKey} path={path} element={element}>
+        {children && renderRoutes(children, uniqueKey)}
+      </Route>
+    )
+  })
+}
 
 const AppRouter = () => {
-  let routes: RouterProps[] = [
-    { path: AppRoutes.AUTH, component: <AuthWrapper /> },
-    { path: AppRoutes.HOME, component: isAuthenticated(<Home />) },
-  ];
-  if (Boolean(import.meta.env.VITE_UNDER_DEVELOPMENT)) {
+  const routes: RouteProps[] = [
+    {
+      element: <PublicRoute />,
+      children: [
+        {
+          element: <AuthWrapper />,
+          children: [
+            {
+              path: LOGIN,
+              element: <LoginForm />,
+            },
+          ],
+        },
+      ],
+    },
+    {
+      element: <PrivateRoute />,
+      children: [{ path: AppRoutes.HOME, element: <Home /> }],
+    },
+  ]
+  if (import.meta.env.VITE_UNDER_DEVELOPMENT) {
     routes.push({
-      path: AppRoutes.APP_COMPONENTS,
-      component: <AppComponents />,
-    });
+      path: APP_COMPONENTS,
+      element: <AppComponents />,
+    })
   }
 
   return (
-    <div>
-      <BrowserRouter>
-        <Routes>
-          {routes?.map((route, index) => {
-            
-            return (
-              <Route key={index} path={route?.path} element={route?.component}>
-                {route.children &&
-                  route.children.map(childRoute => (
-                    <Route
-                      key={childRoute.path}
-                      path={childRoute.path}
-                      element={childRoute.component}
-                    />
-                  ))}
-              </Route>
-            );
-          })}
-        </Routes>
-      </BrowserRouter>
-    </div>
-  );
-};
+    <Suspense fallback={<div>Loading...</div>}>
+      <QueryClientProvider client={queryClient}>
+        <Routes>{renderRoutes(routes)}</Routes>
+      </QueryClientProvider>
+    </Suspense>
+  )
+}
 
-export default AppRouter;
+export default AppRouter

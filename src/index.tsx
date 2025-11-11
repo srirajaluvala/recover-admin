@@ -1,30 +1,15 @@
-import React from 'react';
-import ReactDOM from 'react-dom';
-import App from './App';
-import * as serviceWorker from './serviceWorker';
-import {
-  QueryClient,
-  QueryClientProvider
-} from '@tanstack/react-query'
-import { ReactQueryDevtools } from '@tanstack/react-query-devtools';
+import React from 'react'
+import { createRoot } from 'react-dom/client'
+import App from './App'
+import * as serviceWorker from './serviceWorker'
+const container = document.getElementById('root')
+if (!container) throw new Error('Root element not found')
+const root = createRoot(container)
 
-// NOTE: add staleTime, cacheTime, retry and retryDelay for queries based on requirement
-const client = new QueryClient({
-  defaultOptions: {
-    queries: {
-      refetchOnWindowFocus: false,
-    }
-  }
-});
-
-ReactDOM.render(
+root.render(
   <React.StrictMode>
-    <QueryClientProvider client={client}>
-      <ReactQueryDevtools />
-      <App />
-    </QueryClientProvider>
+    <App />
   </React.StrictMode>,
-  document.getElementById('root')
-);
+)
 
-serviceWorker.unregister();
+serviceWorker.unregister()
