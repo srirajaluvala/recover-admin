@@ -1,7 +1,6 @@
-import React, { PropsWithChildren } from "react";
-import { useNetwork } from "../../hooks/useNetwork";
-import Offline from "../Offline";
-
+import { PropsWithChildren } from 'react'
+import { useNetwork } from 'src/shared/hooks/useNetwork'
+import Offline from 'src/shared/components/Offline'
 interface RequireNetworkProps {}
 
 const RequireNetwork = ({
@@ -9,14 +8,14 @@ const RequireNetwork = ({
 }: PropsWithChildren<RequireNetworkProps>) => {
   const {
     networkStatus: { isOnline },
-  } = useNetwork();
+  } = useNetwork()
 
   return (
     <div className="network-status-wrapper">
       <Offline isOffline={!isOnline} />
       {children}
     </div>
-  );
-};
+  )
+}
 
-export default RequireNetwork;
+export default RequireNetwork

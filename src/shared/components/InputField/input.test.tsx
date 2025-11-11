@@ -1,63 +1,108 @@
-import React from "react";
-import { vi } from "vitest";
-import Input, { InputProps } from ".";
-import * as Yup from "yup";
-import { renderWithFormProvider } from "../../utils/testUtils";
-import { DOM_ELEMENT_ROLE } from "../../../enums/domElementRole.enum";
+import React from 'react'
+import { screen } from '@testing-library/react'
+import InputField from '.'
+import { customRender } from 'src/shared/utils/tests.utils'
+import * as Yup from 'yup'
+import { INPUT_TYPE } from 'src/enums/inputType'
+import { DOM_ELEMENT_ROLE } from 'src/enums/domElementRole.enum'
+import { vi } from 'vitest'
+const { getByRole, getByText, getByPlaceholderText, queryByText } = screen
 
-const INPUT_TEST_CONSTANTS = {
-  errorMsg: "Name is required field",
-  placeholder: "placeHolder",
-  userInput: "test",
-  inputName: "userName"
-};
+// Constants
+const FIELD_NAME = 'email'
+const PLACEHOLDER_TEXT = 'Enter Email'
 
+const VALIDATION_MESSAGES = {
+  REQUIRED: 'Email is a required field',
+  INVALID: 'Email must be a valid email',
+}
+
+// Mock Data
+const mockDefaultValues = { email: '' }
 const mockValidationSchema = Yup.object().shape({
-  [INPUT_TEST_CONSTANTS.inputName]: Yup.string().required(INPUT_TEST_CONSTANTS.errorMsg)
-});
+  email: Yup.string().email().required().label('Email'),
+})
+const mockOnSubmit = vi.fn()
 
-const renderInputField = (props: Partial<InputProps> = {}) => {
-  return renderWithFormProvider({
-    validationSchema: mockValidationSchema,
-    onSubmit: vi.fn(),
-    children: <Input {...props} name={INPUT_TEST_CONSTANTS.inputName} />
-  });
-};
+// Common setup function
+const setup = () => {
+  const renderResult = customRender(
+    <InputField
+      name={FIELD_NAME}
+      type={INPUT_TYPE.EMAIL}
+      placeholder={PLACEHOLDER_TEXT}
+    />,
+    {
+      withForm: true,
+      formProps: {
+        defaultValues: mockDefaultValues,
+        validationSchema: mockValidationSchema,
+        onSubmit: mockOnSubmit,
+      },
+      withRouter: false,
+      withContext: false,
+    },
+  )
 
-describe("<Input />", () => {
-  it("should render placeholder if provided", async () => {
-    const inputProps = { placeholder: INPUT_TEST_CONSTANTS.placeholder };
+  return {
+    ...renderResult,
+    input: getByRole(DOM_ELEMENT_ROLE.TEXT_BOX),
+    placeholderInput: getByPlaceholderText(new RegExp(PLACEHOLDER_TEXT, 'i')),
+  }
+}
 
-    const { getByPlaceholderText } = renderInputField(inputProps);
+describe('<InputField />', () => {
+  it.each([[VALIDATION_MESSAGES.INVALID], [VALIDATION_MESSAGES.REQUIRED]])(
+    'Should not have any validation error when input loads',
+    async (errorMessage) => {
+      // Arrange
+      setup()
 
-    const placeholderText = getByPlaceholderText(INPUT_TEST_CONSTANTS.placeholder);
+      // Assert
+      expect(queryByText(errorMessage)).toBeNull()
+    },
+  )
 
-    expect(placeholderText).toBeVisible();
-  });
+  it('Should have validation error when input is empty', async () => {
+    // Arrange
+    const { user, input } = setup()
 
-  it("should be able to type in the input field", async () => {
-    const { getByRole, user } = renderInputField();
+    // Act - Simulate Blur Event
+    await user.click(input)
+    await user.click(document.body)
 
-    const input = getByRole(DOM_ELEMENT_ROLE.TEXT_BOX);
+    // Assert
+    expect(
+      getByText(new RegExp(VALIDATION_MESSAGES.REQUIRED, 'i')),
+    ).toBeInTheDocument()
+  })
 
-    await user.type(input, INPUT_TEST_CONSTANTS.userInput);
+  it('Should have validation error when input value is invalid', async () => {
+    // Arrange
+    const { user, placeholderInput } = setup()
 
-    expect(input).toHaveValue(INPUT_TEST_CONSTANTS.userInput);
-  });
+    // Act
+    await user.type(placeholderInput, 'test')
+    await user.click(document.body)
 
-  it("should show error if exists", async () => {
-    const inputProps = { required: true };
+    // Assert
+    expect(
+      getByText(new RegExp(VALIDATION_MESSAGES.INVALID, 'i')),
+    ).toBeInTheDocument()
+  })
 
-    const { getByRole, user, getByText } = renderInputField(inputProps);
+  it('Should not have validation error when input value is valid', async () => {
+    // Arrange
+    const { user, placeholderInput } = setup()
 
-    const input = getByRole(DOM_ELEMENT_ROLE.TEXT_BOX);
+    // Act
+    await user.type(placeholderInput, 'test@example.com')
+    await user.click(document.body)
 
-    await user.click(input);
-
-    await user.tab();
-
-    const errMsg = getByText(INPUT_TEST_CONSTANTS.errorMsg);
-
-    expect(errMsg).toBeVisible();
-  });
-});
+    // Assert
+    expect(queryByText(new RegExp(VALIDATION_MESSAGES.INVALID, 'i'))).toBeNull()
+    expect(
+      queryByText(new RegExp(VALIDATION_MESSAGES.REQUIRED, 'i')),
+    ).toBeNull()
+  })
+})

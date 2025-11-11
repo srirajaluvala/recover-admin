@@ -1,16 +1,15 @@
-import React from 'react';
-import { Modal as CustomModal } from 'antd';
-import styles from './Modal.module.scss';
-
+import React from 'react'
+import { Modal as AntModal } from 'antd'
+import styles from './Modal.module.scss'
 export interface ModalProps {
-  children?: React.ReactNode;
-  closeModal: () => void;
-  handleOk?: () => void;
-  visible: boolean;
-  width?: number;
-  title?: string;
-  footer?: JSX.Element[];
-  confirmLoading?: boolean;
+  children?: React.ReactNode
+  closeModal: () => void
+  handleOk?: () => void
+  visible: boolean
+  width?: number
+  title?: string
+  footer?: React.ReactNode[]
+  confirmLoading?: boolean
 }
 
 /* Pass in the following props: 
@@ -35,19 +34,19 @@ const Modal: React.FC<ModalProps> = ({
 }: ModalProps) => {
   return (
     <div className={styles['modal-container']}>
-      <CustomModal
+      <AntModal
         width={width ?? width}
         footer={footer ?? footer}
         title={title ? title : ''}
-        visible={visible}
+        open={visible}
         onOk={handleOk ? handleOk : closeModal}
         onCancel={closeModal}
         confirmLoading={confirmLoading}
       >
         {children}
-      </CustomModal>
+      </AntModal>
     </div>
-  );
-};
+  )
+}
 
-export default Modal;
+export default Modal
