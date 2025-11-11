@@ -1,9 +1,8 @@
-import React from "react";
-import styles from "./offline.module.scss";
-import { SharedComponentsConstants } from "../../../constants/sharedComponents";
-
+import React from 'react'
+import { SharedComponentsConstants } from 'src/constants/sharedComponents'
+import styles from './offline.module.scss'
 interface OfflineProps {
-  isOffline: boolean;
+  isOffline: boolean
 }
 
 const Offline = ({ isOffline }: OfflineProps) => {
@@ -13,7 +12,7 @@ const Offline = ({ isOffline }: OfflineProps) => {
         {SharedComponentsConstants.OFFLINE_TEXT}
       </span>
     </div>
-  ) : null;
-};
+  ) : null
+}
 
-export default Offline;
+export default Offline

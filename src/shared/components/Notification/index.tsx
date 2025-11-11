@@ -1,24 +1,27 @@
-import { notification, message as MobileNotification } from 'antd';
-import { ArgsProps } from "antd/lib/message";
-
+import { message, notification } from 'antd'
+import type { ArgsProps } from 'antd/es/message'
 export interface INotification {
-    message: string;
-    description: string;
-    type: string
+  message: string
+  description?: string
+  type: string
 }
 
-type notificationType = "success" | "error" | "warning" | "info" | "open";
+type notificationType = 'success' | 'error' | 'warning' | 'info' | 'open'
 
-const Notification = ({ message, description, type }: INotification): unknown => {
-    if (window.innerWidth <= 768) {
-        return MobileNotification[type as notificationType]({
-            content: message
-        } as ArgsProps);
-    }
-    return notification[type as notificationType]({
-        message,
-        description,
-    })
-};
+const Notification = ({
+  message: msg,
+  description,
+  type,
+}: INotification): unknown => {
+  if (window.innerWidth <= 768) {
+    return message[type as notificationType]({
+      content: msg,
+    } as ArgsProps)
+  }
+  return notification[type as notificationType]({
+    message: msg,
+    description,
+  })
+}
 
-export default Notification; 
+export default Notification

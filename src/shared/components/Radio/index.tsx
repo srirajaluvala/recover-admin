@@ -1,24 +1,40 @@
-import { Radio, RadioProps as AntdRadioProps, RadioGroupProps } from "antd";
-import React from "react";
-import { useController } from "react-hook-form";
-import styles from "./radio.module.scss";
-import Error from "../Error";
-
-export interface RadioProps extends AntdRadioProps, Pick<RadioGroupProps, "options"> {
-  name: string;
+import React, { ComponentProps } from 'react'
+import { Controller, useFormContext } from 'react-hook-form'
+import { Radio, Space } from 'antd'
+import styles from './radio.module.scss'
+interface RadioButtonProps {
+  label?: string
+  name: string
 }
 
-const RadioGroup: React.FC<RadioProps> = ({ name, options, ...rest }) => {
-  const { field } = useController({
-    name
-  });
+export type Props = RadioButtonProps & ComponentProps<typeof Radio.Group>
+
+const RadioButton = ({ label, ...props }: Props) => (
+  <Space className={styles['radio-component']}>
+    {label && <span className={styles['radio-component__label']}>{label}</span>}
+    <Radio.Group {...props} />
+  </Space>
+)
+
+const RadioButtonWithFormControl = ({ name, ...props }: Props) => {
+  const { control } = useFormContext()
 
   return (
-    <div className={styles.radioGroup}>
-      <Radio.Group {...field} options={options} name={name} {...rest} />
-      <Error name={name} />
-    </div>
-  );
-};
+    <Controller
+      name={name}
+      control={control}
+      render={({ field }) => (
+        <RadioButton
+          name={name}
+          value={field.value}
+          onChange={field.onChange}
+          {...props}
+        />
+      )}
+    />
+  )
+}
 
-export default RadioGroup;
+RadioButton.Formik = RadioButtonWithFormControl
+
+export default RadioButton
