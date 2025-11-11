@@ -1,26 +1,25 @@
-import React from "react";
-import { ExclamationCircleFilled } from "@ant-design/icons";
-import { Modal } from "antd";
+import React from 'react'
+import { ExclamationCircleFilled } from '@ant-design/icons'
+import { Modal } from 'antd'
 import {
+  getDeleteModalTitle,
   SharedComponentsConstants,
-  getDeleteModalTitle
-} from "../../../constants/sharedComponents";
-
+} from 'src/constants/sharedComponents'
 export interface DeleteModalProps {
-  children: React.ReactNode;
-  resource: string;
-  onOk?: () => void;
-  onCancel?: () => void;
-  description?: string;
+  children: React.ReactNode
+  resource: string
+  onOk?: () => void
+  onCancel?: () => void
+  description?: string
 }
 const DeleteModal: React.FC<DeleteModalProps> = ({
   children,
   onOk,
   onCancel,
   resource,
-  description
+  description,
 }: DeleteModalProps) => {
-  const { confirm } = Modal;
+  const { confirm } = Modal
   const showDeleteConfirm = () => {
     confirm({
       title: getDeleteModalTitle(resource),
@@ -30,11 +29,11 @@ const DeleteModal: React.FC<DeleteModalProps> = ({
       okType: SharedComponentsConstants.DELETE_MODAL.okType,
       cancelText: SharedComponentsConstants.DELETE_MODAL.cancelText,
       onOk,
-      onCancel
-    });
-  };
+      onCancel,
+    })
+  }
 
-  return <div onClick={showDeleteConfirm}>{children}</div>;
-};
+  return <div onClick={showDeleteConfirm}>{children}</div>
+}
 
-export default DeleteModal;
+export default DeleteModal

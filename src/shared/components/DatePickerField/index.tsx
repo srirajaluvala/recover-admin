@@ -1,40 +1,58 @@
-import React from "react";
-import { useController } from "react-hook-form";
-import { DatePicker as AntdDatePicker, DatePickerProps as AntdDatePickerBaseProps } from "antd";
-import styles from "./datePickerField.module.scss";
-import { InputStatus } from "../../../enums/inputStatus.enum";
-import Error from "../Error";
-
-export interface DatePickerComponentProps
-  extends Omit<AntdDatePickerBaseProps, "value" | "onChange"> {
-  name: string;
+import React from 'react'
+import { Controller, useFormContext } from 'react-hook-form'
+import {
+  DatePicker as AntDatePicker,
+  type DatePickerProps as AntDatePickerProps,
+} from 'antd'
+import dayjs from 'dayjs'
+import { SharedComponentsConstants } from 'src/constants/sharedComponents'
+import Error from 'src/shared/components/Error'
+import styles from './datePickerField.module.scss'
+interface DatePickerProps {
+  name: string
+  title?: string
 }
 
-const DatePicker: React.FC<DatePickerComponentProps> = ({
-  name,
-  format = "YYYY-MM-DD",
+const DatePicker = ({
+  title,
   ...props
-}) => {
-  const { field, fieldState } = useController({
-    name
-  });
+}: DatePickerProps & AntDatePickerProps) => {
+  return (
+    <div className={styles['datepicker-field']}>
+      {title && <div className={styles['dropdown-field__title']}>{title}</div>}
+      <AntDatePicker {...props} />
+    </div>
+  )
+}
 
-  const { value: fieldValue, ...restField } = field;
+const DatePickerWithFormControl = (
+  props: DatePickerProps & AntDatePickerProps,
+) => {
+  const { control } = useFormContext()
 
   return (
-    <>
-      <div className={styles.datePickerWrapper}>
-        <AntdDatePicker
-          className={styles.datePicker}
-          format={format}
-          status={fieldState?.invalid ? InputStatus.ERROR : undefined}
-          {...props}
-          {...restField}
-        />
-      </div>
-      <Error name={name} />
-    </>
-  );
-};
+    <Controller
+      name={props.name}
+      control={control}
+      render={({ field, fieldState: { error } }) => (
+        <>
+          <DatePicker
+            {...props}
+            value={field.value ? dayjs(field.value) : null}
+            onChange={(date) => {
+              field.onChange(
+                date?.format(SharedComponentsConstants.DATE_FORMAT),
+              )
+            }}
+            status={error ? 'error' : ''}
+          />
+          {error && <Error message={error.message || ''} />}
+        </>
+      )}
+    />
+  )
+}
 
-export default DatePicker;
+DatePicker.Formik = DatePickerWithFormControl
+
+export default DatePicker

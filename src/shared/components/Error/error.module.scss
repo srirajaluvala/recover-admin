@@ -1,5 +1,5 @@
-@import "src/styles/variables";
+@use '@scssVariables' as *;
 
-.inputError {
+.input__error {
   color: $danger-color;
 }

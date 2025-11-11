@@ -1,109 +1,178 @@
-import React from "react";
-import * as Yup from "yup";
-import DatePicker, { DatePickerComponentProps } from ".";
-import { Button } from "antd";
-import dayjs from "dayjs";
-import { DOM_ELEMENT_ROLE } from "../../../enums/domElementRole.enum";
-import { SharedComponentsConstants } from "../../../constants/sharedComponents";
-import { vi } from "vitest";
-import { renderWithFormProvider } from "../../utils/testUtils";
-import { DateFormats } from "../../../enums/dateFormats.enum";
+import React, { ComponentProps } from 'react'
+import DatePicker from '.'
+import { customRender } from 'src/shared/utils/tests.utils'
+import { screen, waitFor } from '@testing-library/react'
+import * as Yup from 'yup'
+import Button from 'src/shared/components/Button'
+import dayjs from 'dayjs'
+import { DOM_ELEMENT_ROLE } from 'src/enums/domElementRole.enum'
+import { SharedComponentsConstants } from 'src/constants/sharedComponents'
+import { vi } from 'vitest'
+const { getByText, getByRole, queryByText } = screen
 
-export const DatePickerFieldConstant = {
-  startDate: "startDate",
-  add: "Add",
-  selectedDate: "2023-02-02",
-  startDateRequired: "Start Date is a required Field",
-  Submit: "Submit"
-};
+// Constants
+const FIELD_NAME = 'startDate'
+const TITLE_TEXT = 'Start Date'
+const SUBMIT_BUTTON_TEXT = 'Add'
+const TEST_DATE = '2023-02-02'
 
-const validationSchema = Yup.object().shape({
-  startDate: Yup.date().required(DatePickerFieldConstant.startDateRequired)
-});
+const VALIDATION_MESSAGES = {
+  REQUIRED: 'Start Date is a required Field',
+}
 
-describe("<DatePicker />", () => {
-  const renderDatePickerField = (props?: Partial<DatePickerComponentProps>) => {
-    return renderWithFormProvider({
-      validationSchema: validationSchema,
-      onSubmit: vi.fn(),
-      children: (
-        <>
-          <DatePicker name={DatePickerFieldConstant.startDate} {...props} />
-          <Button htmlType={"submit"}>{DatePickerFieldConstant.Submit}</Button>
-        </>
-      )
-    });
-  };
+// Mock Data
+const mockInitialValues = { startDate: null }
+const mockValidationSchema = Yup.object().shape({
+  startDate: Yup.string().nullable().required().label('Start Date'),
+})
+const mockOnSubmit = vi.fn()
 
-  it("Should render selected date", async () => {
-    const { user, getByRole } = renderDatePickerField();
+// Mock Form Props
+const mockFormProps = {
+  defaultValues: mockInitialValues,
+  validationSchema: mockValidationSchema,
+  onSubmit: mockOnSubmit,
+}
 
-    const dateField = getByRole(DOM_ELEMENT_ROLE.TEXT_BOX);
+// Setup function for standalone DatePicker tests
+const setupStandaloneDatePicker = (props = {}) => {
+  const renderResult = customRender(
+    <DatePicker name={FIELD_NAME} {...props} />,
+    { withRouter: false, withContext: false },
+  )
 
-    const selectedDate = DatePickerFieldConstant.selectedDate;
+  return {
+    ...renderResult,
+    dateField: getByRole(DOM_ELEMENT_ROLE.TEXT_BOX),
+  }
+}
 
-    await user.type(dateField, selectedDate);
+// Setup function for DatePicker with Form
+const setupDatePickerWithForm = (
+  props?: ComponentProps<typeof DatePicker.Formik>,
+) => {
+  const renderResult = customRender(
+    <>
+      <DatePicker.Formik name={FIELD_NAME} {...props} />
+      <Button htmlType="submit">{SUBMIT_BUTTON_TEXT}</Button>
+    </>,
+    {
+      withForm: true,
+      formProps: mockFormProps,
+      withRouter: false,
+      withContext: false,
+    },
+  )
 
-    expect(dateField).toHaveValue(selectedDate);
-  });
+  return {
+    ...renderResult,
+    dateField: getByRole(DOM_ELEMENT_ROLE.TEXT_BOX),
+    submitButton: getByRole(DOM_ELEMENT_ROLE.BUTTON, {
+      name: SUBMIT_BUTTON_TEXT,
+    }),
+  }
+}
 
-  it("Should not show any errors initially", () => {
-    const { queryByText } = renderDatePickerField();
-    const errMsg = queryByText(DatePickerFieldConstant.startDateRequired);
-    expect(errMsg).toBeNull();
-  });
+describe('<DatePicker />', () => {
+  it('Should Render Title if passed as prop', () => {
+    customRender(<DatePicker name={FIELD_NAME} title={TITLE_TEXT} />, {
+      withRouter: false,
+      withContext: false,
+    })
 
-  it("Should show error when validation fails", async () => {
-    const { user, getByText, getByRole } = renderDatePickerField();
+    expect(getByText(TITLE_TEXT)).toBeInTheDocument()
+  })
 
-    const submitButton = getByRole(DOM_ELEMENT_ROLE.BUTTON, {
-      name: DatePickerFieldConstant.add
-    });
+  it('Should not Render Title if not passed', () => {
+    const { container } = customRender(<DatePicker name={FIELD_NAME} />, {
+      withRouter: false,
+      withContext: false,
+    })
 
-    await user.click(submitButton);
+    expect(
+      container.getElementsByClassName('dropdown-field__title').length,
+    ).toBeFalsy()
+  })
 
-    const errorMessage = getByText(DatePickerFieldConstant.startDateRequired);
+  it('Should Render Selected Date', async () => {
+    const { user, dateField } = setupStandaloneDatePicker()
 
-    expect(errorMessage).toBeVisible();
-  });
+    await user.type(dateField, TEST_DATE)
 
-  it("Should render today when today Button is clicked", async () => {
-    const { user, getByRole, getByText } = renderDatePickerField();
+    expect(dateField).toHaveValue(TEST_DATE)
+  })
 
-    const dateField = getByRole(DOM_ELEMENT_ROLE.TEXT_BOX);
+  it('Should Render Today When Today Button is Clicked', async () => {
+    const { user, dateField } = setupStandaloneDatePicker()
+    const selectedDate = dayjs().format(SharedComponentsConstants.DATE_FORMAT)
 
-    const selectedDate = dayjs().format(SharedComponentsConstants.DATE_FORMAT);
+    await user.click(dateField)
+    const today = getByText(/today/i)
 
-    await user.click(dateField);
+    await user.click(today)
 
-    const today = getByText(/today/i);
+    expect(dateField).toHaveValue(selectedDate)
+  })
+})
 
-    await user.click(today);
+describe('<DatePicker.Formik />', () => {
+  it('Should Show Error when validation Fails', async () => {
+    const { user, submitButton } = setupDatePickerWithForm()
 
-    expect(dateField).toHaveValue(selectedDate);
-  });
+    await user.click(submitButton)
 
-  it("Should format the selected date correctly", async () => {
-    const { user, getByRole } = renderDatePickerField();
+    await waitFor(() => {
+      expect(
+        getByText(new RegExp(VALIDATION_MESSAGES.REQUIRED, 'i')),
+      ).toBeInTheDocument()
+    })
+  })
 
-    const dateField = getByRole(DOM_ELEMENT_ROLE.TEXT_BOX);
+  it.each([[VALIDATION_MESSAGES.REQUIRED]])(
+    'Should not show any errors when Form Loads',
+    (errorMessage) => {
+      setupDatePickerWithForm()
+      expect(queryByText(errorMessage)).toBeNull()
+    },
+  )
 
-    const selectedDate = dayjs().format(DateFormats.YYYYMMDD);
+  it.each([[VALIDATION_MESSAGES.REQUIRED]])(
+    'Should not Show Error when validation pass',
+    async (errorMessage) => {
+      const { user, dateField, submitButton } = setupDatePickerWithForm()
 
-    await user.type(dateField, selectedDate);
+      await user.click(dateField)
+      const today = getByText(/today/i)
 
-    expect(dateField).toHaveValue(selectedDate);
-  });
+      await user.click(today!)
+      await user.click(submitButton)
 
-  it("Should format the date accorting to format prop", async () => {
-    const { user, getByRole } = renderDatePickerField({ format: DateFormats.YYYYMMDD });
+      expect(queryByText(errorMessage)).not.toBeInTheDocument()
+    },
+  )
 
-    const dateField = getByRole(DOM_ELEMENT_ROLE.TEXT_BOX);
+  it('Should render DatePicker with existing date value', async () => {
+    const mockFormPropsWithValue = {
+      defaultValues: { startDate: TEST_DATE },
+      validationSchema: mockValidationSchema,
+      onSubmit: mockOnSubmit,
+    }
 
-    const selectedDate = dayjs().format(DateFormats.YYYYMMDD);
+    customRender(
+      <>
+        <DatePicker.Formik name={FIELD_NAME} />
+        <Button htmlType="submit">{SUBMIT_BUTTON_TEXT}</Button>
+      </>,
+      {
+        withForm: true,
+        formProps: mockFormPropsWithValue,
+        withRouter: false,
+        withContext: false,
+      },
+    )
 
-    await user.type(dateField, selectedDate);
+    const dateField = getByRole(DOM_ELEMENT_ROLE.TEXT_BOX)
 
-    expect(dateField).toHaveValue(selectedDate);
-  });
-});
+    expect(dateField).toHaveValue(TEST_DATE)
+  })
+})
