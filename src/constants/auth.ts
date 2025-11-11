@@ -1,18 +1,25 @@
-import { INPUT_TYPE } from "../enums/inputType";
+import type { ButtonProps } from 'antd'
+import { INPUT_TYPE } from 'src/enums/inputType'
 
+type ButtonHTMLType = ButtonProps['htmlType']
 export const AuthConstants = {
-  LoginForm: {
-    title: "Welcome", // Keeping lowercase to match usual JSON/data formatting
-    initialValues: {
-      email: "abc@123.com",
-      password: "test@1234"
+  LOGIN_FORM: {
+    TITLE: 'Welcome',
+    INITIAL_VALUES: {
+      email: 'abc@123.com',
+      password: 'test@1234',
     },
-    fields: [
-      { type: INPUT_TYPE.EMAIL, name: "email", placeholder: "Enter email" },
-      { type: INPUT_TYPE.PASSWORD, name: "password", placeholder: "Enter password" }
+    INPUT_FIELDS: [
+      { TYPE: INPUT_TYPE.EMAIL, NAME: 'email', PLACEHOLDER: 'Enter email' },
+      {
+        TYPE: INPUT_TYPE.PASSWORD,
+        NAME: 'password',
+        PLACEHOLDER: 'Enter password',
+      },
     ],
-    submitButton: {
-      Text: "Login"
-    }
-  }
-};
+    BUTTON: {
+      TYPE: 'submit' as ButtonHTMLType,
+      TEXT: 'Login',
+    },
+  },
+}

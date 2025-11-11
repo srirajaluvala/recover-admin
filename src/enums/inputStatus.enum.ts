@@ -1,3 +1,3 @@
 export enum InputStatus {
-    ERROR = 'error',
-  }
+  ERROR = 'error',
+}

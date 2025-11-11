@@ -1,4 +1,4 @@
 export enum NetworkStatus {
-  ONLINE = "online",
-  OFFLINE = "offline",
+  ONLINE = 'online',
+  OFFLINE = 'offline',
 }
