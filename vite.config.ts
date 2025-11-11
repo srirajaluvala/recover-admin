@@ -1,48 +1,48 @@
 /// <reference types="vitest" />
-import { defineConfig } from "vitest/config";
-import react from "@vitejs/plugin-react";
-import viteTsconfigPaths from "vite-tsconfig-paths";
-import svgr from "vite-plugin-svgr";
-import path from "path";
-import { fileURLToPath } from "url";
+import { defineConfig } from 'vitest/config'
+import react from '@vitejs/plugin-react'
+import viteTsconfigPaths from 'vite-tsconfig-paths'
+import svgr from 'vite-plugin-svgr'
+import path from 'path'
+import { fileURLToPath } from 'url'
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const __dirname = path.dirname(fileURLToPath(import.meta.url))
 
 export default defineConfig({
-  cacheDir: "node_modules/.vite", // Cache directory for Vite (includes Vitest)
+  cacheDir: 'node_modules/.vite', // Cache directory for Vite (includes Vitest)
   test: {
     globals: true,
-    environment: "jsdom",
-    setupFiles: ["src/setupTests.ts"],
+    environment: 'jsdom',
+    setupFiles: ['src/setupTests.ts'],
     css: false, // Skip CSS processing in tests for speed
     testTimeout: 10000,
     teardownTimeout: 1000,
     hookTimeout: 10000,
     coverage: {
-      provider: "v8",
-      include: ["src/shared/components/**", "src/views/**"],
-      exclude: ["src/views/AppComponents"],
-      reportsDirectory: "./coverage",
-      reporter: ["text", "html"],
+      provider: 'v8',
+      include: ['src/shared/components/**', 'src/views/**'],
+      exclude: ['src/views/AppComponents'],
+      reportsDirectory: './coverage',
+      reporter: ['text', 'html'],
     },
   },
   css: {
     preprocessorOptions: {
       scss: {
-        api: "modern-compiler",
+        api: 'modern-compiler',
         importers: [],
       },
     },
   },
   plugins: [react(), viteTsconfigPaths(), svgr()],
   build: {
-    outDir: "build",
+    outDir: 'build',
     rollupOptions: {
       output: {
         manualChunks: {
-          "react-vendor": ["react", "react-dom", "react-router-dom"],
-          "antd-vendor": ["antd", "@ant-design/icons"],
-          "form-vendor": ["react-hook-form", "yup"],
+          'react-vendor': ['react', 'react-dom', 'react-router-dom'],
+          'antd-vendor': ['antd', '@ant-design/icons'],
+          'form-vendor': ['react-hook-form', 'yup'],
         },
       },
     },
@@ -53,13 +53,13 @@ export default defineConfig({
   },
   resolve: {
     alias: {
-      "@scssVariables": path.resolve(__dirname, "./src/styles/variables.scss"),
-      "@scssHelpers": path.resolve(__dirname, "./src/styles/helpers.scss"),
-      "@scssAntOverrides": path.resolve(
+      '@scssVariables': path.resolve(__dirname, './src/styles/variables.scss'),
+      '@scssHelpers': path.resolve(__dirname, './src/styles/helpers.scss'),
+      '@scssAntOverrides': path.resolve(
         __dirname,
-        "./src/styles/antOverrides.scss",
+        './src/styles/antOverrides.scss',
       ),
-      "@scssMain": path.resolve(__dirname, "./src/styles/main.scss"),
+      '@scssMain': path.resolve(__dirname, './src/styles/main.scss'),
     },
   },
-});
+})
