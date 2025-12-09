@@ -1,8 +1,8 @@
 import React, { ReactElement } from 'react'
 import { LoadingOutlined } from '@ant-design/icons'
 import { Spin } from 'antd'
-import { LoaderSizes } from 'src/enums/loaderSizes'
 import styles from './Loader.module.scss'
+import { LoaderSizes } from 'src/enums/LoaderSizes'
 interface Props {
   icon?: ReactElement
   size?: LoaderSizes.SMALL | LoaderSizes.LARGE | LoaderSizes.DEFAULT
