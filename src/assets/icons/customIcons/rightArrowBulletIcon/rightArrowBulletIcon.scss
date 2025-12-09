@@ -1,0 +1,25 @@
+@import 'src/styles/variables';
+
+.right-arrow-bullet-icon {
+  display: inline-block;
+  position: relative;
+  width: 20px;
+  height: 20px;
+  background-color: inherit;
+  border-radius: 50%;
+  border: 2px solid $secondary-color;
+
+  &::after {
+    content: '';
+    width: 8px;
+    height: 8px;
+    border-bottom: 2px solid $secondary-color;
+    border-right: 2px solid $secondary-color;
+    border-radius: 0;
+    transform: rotate(-45deg);
+    position: absolute;
+    left: 19%;
+    top: 26%;
+    background-color: inherit;
+  }
+}
