@@ -18,8 +18,10 @@ import { ValidationMode } from 'src/enums/validationMode'
 
 const { onBlur } = ValidationMode
 
-export interface FormProps<T extends FieldValues>
-  extends Pick<UseFormProps<T>, 'defaultValues' | 'values' | 'resolver'> {
+export interface FormProps<T extends FieldValues> extends Pick<
+  UseFormProps<T>,
+  'defaultValues' | 'values' | 'resolver'
+> {
   children: (props: UseFormReturn<T>) => React.ReactNode
   onSubmit?: (value: T) => void
   onError?: SubmitErrorHandler<T>

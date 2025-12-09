@@ -23,8 +23,7 @@ interface ProvidersOptions<T extends FieldValues> {
 }
 
 export interface CustomRenderOptions<T extends FieldValues = FieldValues>
-  extends Omit<RenderOptions, 'wrapper'>,
-    ProvidersOptions<T> {}
+  extends Omit<RenderOptions, 'wrapper'>, ProvidersOptions<T> {}
 
 interface RenderReturn extends ReturnType<typeof rtlRender> {
   user: ReturnType<(typeof userEvent)['setup']>

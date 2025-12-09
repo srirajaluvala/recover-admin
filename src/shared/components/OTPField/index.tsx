@@ -2,8 +2,10 @@ import { Controller, useFormContext } from 'react-hook-form'
 import OTPInput, { type OTPInputProps } from 'react-otp-input'
 import Error from 'src/shared/components/Error'
 import styles from './otpField.module.scss'
-export interface OTPFieldProps
-  extends Omit<OTPInputProps, 'numInputs' | 'renderInput'> {
+export interface OTPFieldProps extends Omit<
+  OTPInputProps,
+  'numInputs' | 'renderInput'
+> {
   numInputs?: number
   renderInput?: OTPInputProps['renderInput']
 }
