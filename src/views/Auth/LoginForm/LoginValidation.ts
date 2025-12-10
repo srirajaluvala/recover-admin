@@ -6,4 +6,5 @@ export const validationSchema = Yup.object().shape({
   password: Yup.string()
     .min(6, 'Password has to be longer than 6 characters!')
     .required('Password is required!'),
+  remember: Yup.boolean(),
 })
