@@ -1,0 +1,76 @@
+@import 'variables';
+
+@font-face {
+  font-family: $proxima-nova-regular;
+  src: url('../fonts/proximanova-regular.otf') format('truetype');
+}
+
+@font-face {
+  font-family: $proxima-nova-regular-italic;
+  src: url('../fonts/proximanova-regularit.otf') format('truetype');
+}
+
+@font-face {
+  font-family: $proxima-nova-black;
+  src: url('../fonts/proximanova-black.otf') format('truetype');
+}
+
+@font-face {
+  font-family: $proxima-nova-black-italic;
+  src: url('../fonts/proximanova-blackit.otf') format('truetype');
+}
+
+@font-face {
+  font-family: $proxima-nova-bold;
+  src: url('../fonts/proximanova-bold.otf') format('truetype');
+}
+
+@font-face {
+  font-family: $proxima-nova-bold-italic;
+  src: url('../fonts/proximanova-boldit.otf') format('truetype');
+}
+
+@font-face {
+  font-family: $proxima-nova-extra-bold;
+  src: url('../fonts/proximanova-extrabold.otf') format('truetype');
+}
+
+@font-face {
+  font-family: $proxima-nova-extra-bold-italic;
+  src: url('../fonts/proximanova-extraboldit.otf') format('truetype');
+}
+
+@font-face {
+  font-family: $proxima-nova-light;
+  src: url('../fonts/proximanova-light.otf') format('truetype');
+}
+
+@font-face {
+  font-family: $proxima-nova-light-italic;
+  src: url('../fonts/proximanova-lightit.otf') format('truetype');
+}
+
+@font-face {
+  font-family: $proxima-nova-medium-italic;
+  src: url('../fonts/proximanova-mediumit.otf') format('truetype');
+}
+
+@font-face {
+  font-family: $proxima-nova-semi-bold;
+  src: url('../fonts/proximanova-semibold.otf') format('truetype');
+}
+
+@font-face {
+  font-family: $proxima-nova-semi-bold-italic;
+  src: url('../fonts/proximanova-semiboldit.otf') format('truetype');
+}
+
+@font-face {
+  font-family: $proxima-nova-thin;
+  src: url('../fonts/proximanova-thin.otf') format('truetype');
+}
+
+@font-face {
+  font-family: $proxima-nova-thin-italic;
+  src: url('../fonts/proximanova-thinit.otf') format('truetype');
+}
