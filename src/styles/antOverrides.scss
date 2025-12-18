@@ -4,6 +4,7 @@
 .ant-input {
   border-radius: $input-border-radius;
   border-color: $input-border-color;
+  padding: 9px;
   &:focus,
   &:hover {
     border-color: $input-border-color-hover;
@@ -11,6 +12,9 @@
   &:focus {
     box-shadow: $input-border-box-shadow;
   }
+}
+.ant-input-password {
+  padding: 9px;
 }
 
 /* Button */
