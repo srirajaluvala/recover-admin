@@ -24,7 +24,7 @@ $input-border-box-shadow: 0 0 0 2px
     $color: $primary-color,
     $alpha: 0.2,
   );
-$input-border-radius: 4px;
+$input-border-radius: 6px;
 
 /* Default Button */
 $button-default-border-color: $primary-color;
@@ -68,3 +68,20 @@ $secondary-shadow: 0px 3px 6px #2c28281c;
 /* Spacer variables */
 $spacer-x: 1rem;
 $spacer-y: 1rem;
+
+/* Font */
+$proxima-nova-regular: 'ProximaNovaRegular';
+$proxima-nova-regular-italic: 'ProximaNovaRegularItalic';
+$proxima-nova-black: 'ProximaNovaBlack';
+$proxima-nova-black-italic: 'ProximaNovaBlackItalic';
+$proxima-nova-bold: 'ProximaNovaBold';
+$proxima-nova-bold-italic: 'ProximaNovaBoldItalic';
+$proxima-nova-extra-bold: 'ProximaNovaExtraBold';
+$proxima-nova-extra-bold-italic: 'ProximaNovaExtraBoldItalic';
+$proxima-nova-light: 'ProximaNovaLight';
+$proxima-nova-light-italic: 'ProximaNovaLightItalic';
+$proxima-nova-medium-italic: 'ProximaNovaMediumItalic';
+$proxima-nova-semi-bold: 'ProximaNovaSemiBold';
+$proxima-nova-semi-bold-italic: 'ProximaNovaSemiBoldItalic';
+$proxima-nova-thin: 'ProximaNovaThin';
+$proxima-nova-thin-italic: 'ProximaNovaThinItalic';
