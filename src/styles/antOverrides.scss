@@ -26,10 +26,22 @@
   color: $button-default-text-color;
   border-color: #01a27c;
   border-radius: $button-default-border-radius;
+  &:hover {
+    background-color: #01a27c;
+  }
   &.ant-btn-primary {
     background-color: #01a27c;
     color: $button-primary-text-color;
     border-color: #01a27c;
+    border-radius: $button-default-border-radius;
+    &:hover {
+      background-color: #01a27c !important;
+    }
+  }
+  &.ant-btn-variant-text {
+    background-color: #fff;
+    color: #000;
+    border-color: #000;
     border-radius: $button-default-border-radius;
   }
 

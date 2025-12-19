@@ -9,6 +9,7 @@ const createNestedRoutes = <T extends Record<string, string>>(
 
 const authRoutes = {
   LOGIN: '/login',
+  FORGOT_PASSWORD: '/forgot-password',
 }
 
 export const AppRoutes = {
