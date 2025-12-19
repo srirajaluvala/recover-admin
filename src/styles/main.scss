@@ -6,6 +6,7 @@
 body {
   background-color: #ffffff;
   color: $primary-black;
+  font-family: $proxima-nova-regular;
 }
 
 body,
@@ -16,7 +17,7 @@ h4,
 h5,
 button,
 input {
-  font-family: 'Roboto', sans-serif;
+  font-family: $proxima-nova-regular;
 }
 
 .avatar-bg-color--1 {
