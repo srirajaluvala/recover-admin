@@ -9,8 +9,10 @@ import AppComponents from 'src/views/AppComponents'
 import AuthWrapper from 'src/views/Auth/AuthWrapper'
 import LoginForm from 'src/views/Auth/LoginForm'
 import Home from 'src/views/Home'
+import ForgotPassword from 'src/views/Auth/ForgotPassword'
+import DashboardPage from 'src/views/DashboardPage'
 const { AUTH, APP_COMPONENTS } = AppRoutes
-const { LOGIN } = AUTH
+const { LOGIN, FORGOT_PASSWORD } = AUTH
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -44,9 +46,17 @@ const AppRouter = () => {
               path: LOGIN,
               element: <LoginForm />,
             },
+            {
+              path: FORGOT_PASSWORD,
+              element: <ForgotPassword />,
+            },
           ],
         },
       ],
+    },
+    {
+      element: <PublicRoute />,
+      children: [{ path: AppRoutes.HOME, element: <DashboardPage /> }],
     },
     {
       element: <PrivateRoute />,

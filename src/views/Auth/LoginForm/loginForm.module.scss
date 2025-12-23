@@ -1,0 +1,70 @@
+.container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+  background: #f5f7f9;
+}
+
+.card {
+  width: 350px;
+  background: #ffffff;
+  padding: 48px;
+  box-shadow: 0px 10px 40px rgba(0, 0, 0, 0.05);
+  border-radius: 24px;
+}
+
+.logoWrapper {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 12px;
+}
+
+.title {
+  text-align: center;
+  font-size: 22px;
+  font-weight: 600;
+  color: #35ab99;
+  margin-bottom: 32px;
+}
+
+.inputWrapper {
+  position: relative;
+  margin-bottom: 10px;
+}
+
+.forgotPassword {
+  position: absolute;
+  right: 0;
+  top: -4px;
+  font-size: 13px;
+  color: #d9534f;
+  cursor: pointer;
+  transition: color 0.2s;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.checkbox {
+  margin: 12px 0 20px;
+  font-size: 14px;
+}
+
+.submit {
+  height: 40px;
+  border-radius: 20px;
+  font-weight: 600;
+  background-color: #01a27c;
+  border: none;
+
+  &:hover {
+    background-color: #01a27c;
+  }
+}
+
+.buttonContainer {
+  width: 50%;
+  margin: auto;
+}
