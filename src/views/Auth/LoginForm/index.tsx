@@ -1,10 +1,12 @@
-import { Button } from 'antd'
+import { Button, Checkbox } from 'antd'
 import { AuthConstants } from 'src/constants/auth'
 import { useLoginMutation } from 'src/services/useAuthService'
 import useRedirect from 'src/shared/hooks/useRedirect'
 import Form from 'src/shared/components/Form'
 import InputField from 'src/shared/components/InputField'
 import { validationSchema } from './LoginValidation'
+import styles from './loginForm.module.scss'
+import { REMOTE_ASSET_PATHS } from 'src/constants/RemoteAssetsPath'
 interface User {
   email: string
   password: string
@@ -17,35 +19,78 @@ const LoginForm = () => {
 
   const onSubmit = (user: User) => {
     login(user, {
-      onSuccess: () => {
-        redirectToHome()
-      },
+      onSuccess: redirectToHome,
     })
   }
 
   return (
-    <div>
-      <Form
-        defaultValues={INITIAL_VALUES}
-        onSubmit={onSubmit}
-        validationSchema={validationSchema}
-      >
-        {() => (
-          <>
-            {INPUT_FIELDS.map(({ TYPE, NAME, PLACEHOLDER }) => (
-              <InputField
-                key={NAME}
-                type={TYPE}
-                name={NAME}
-                placeholder={PLACEHOLDER}
-              />
-            ))}
-            <Button htmlType={BUTTON.TYPE} loading={loading}>
-              {BUTTON.TEXT}
-            </Button>
-          </>
-        )}
-      </Form>
+    <div className={styles.container}>
+      <div className={styles.card}>
+        {/* Logo */}
+        <div className={styles.logoWrapper}>
+          <img
+            src={REMOTE_ASSET_PATHS.MOHAWK_RESIDENTIAL_LOGO}
+            alt="Mohawk Logo"
+            width={170}
+            height={60}
+          />
+        </div>
+
+        {/* Title */}
+        <div className={styles.title}>Sign In</div>
+
+        <Form
+          defaultValues={INITIAL_VALUES}
+          onSubmit={onSubmit}
+          validationSchema={validationSchema}
+        >
+          {({ watch, setValue }) => {
+            const rememberValue = watch('remember')
+            return (
+              <>
+                {INPUT_FIELDS.map(({ TYPE, NAME, PLACEHOLDER, LABEL }) => (
+                  <div className={styles.inputWrapper} key={NAME}>
+                    <label>{LABEL}</label>
+                    <InputField
+                      type={TYPE}
+                      name={NAME}
+                      placeholder={PLACEHOLDER}
+                      allowClear={false}
+                    />
+                    {NAME === 'password' && (
+                      <span
+                        className={styles.forgotPassword}
+                        onClick={() => console.log('Forgot Password Clicked')}
+                      >
+                        Forgot Password?
+                      </span>
+                    )}
+                  </div>
+                ))}
+
+                <Checkbox
+                  checked={Boolean(rememberValue)}
+                  onChange={(e) => setValue('remember', e.target.checked)}
+                  className={styles.checkbox}
+                >
+                  Remember password?
+                </Checkbox>
+                <div className={styles.buttonContainer}>
+                  <Button
+                    htmlType={BUTTON.TYPE}
+                    loading={loading}
+                    className={styles.submit}
+                    type="primary"
+                    block
+                  >
+                    {BUTTON.TEXT}
+                  </Button>
+                </div>
+              </>
+            )
+          }}
+        </Form>
+      </div>
     </div>
   )
 }
