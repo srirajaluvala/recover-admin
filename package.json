@@ -50,8 +50,8 @@
   },
   "devDependencies": {
     "@hookform/resolvers": "^3.9.1",
-    "@testing-library/jest-dom": "^6.6.3",
-    "@testing-library/react": "^16.3.0",
+    "@testing-library/jest-dom": "^6.9.1",
+    "@testing-library/react": "^16.3.1",
     "@testing-library/user-event": "^14.6.1",
     "@types/node": "^22.18.13",
     "@types/react": "^19.0.2",
