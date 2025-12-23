@@ -1,0 +1,61 @@
+.container {
+  padding: 20px;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.title {
+  font-size: 20px;
+  font-weight: 600;
+  color: #1d2939;
+}
+
+.actions {
+  display: flex;
+  gap: 12px;
+}
+
+.search {
+  width: 260px;
+}
+
+.table {
+  margin-top: 10px;
+
+  :global(.ant-table-cell) {
+    padding: 12px 14px;
+  }
+}
+
+.primaryLink {
+  color: #007c6a;
+  font-weight: 600;
+  cursor: pointer;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.select {
+  width: 100%;
+}
+
+.footer {
+  margin-top: 18px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.resultsText {
+  color: #667085;
+  font-size: 14px;
+}
