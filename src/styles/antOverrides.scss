@@ -4,6 +4,7 @@
 .ant-input {
   border-radius: $input-border-radius;
   border-color: $input-border-color;
+  padding: 9px;
   &:focus,
   &:hover {
     border-color: $input-border-color-hover;
@@ -13,19 +14,35 @@
   }
 }
 
+.ant-input-password {
+  padding: 9px;
+}
+
 /* Button */
 
 .ant-btn {
   /* Primary button */
-  background-color: $button-default-bg-color;
+  background-color: #01a27c;
   color: $button-default-text-color;
-  border-color: $button-default-border-color;
+  border-color: #01a27c;
   border-radius: $button-default-border-radius;
+  &:hover {
+    background-color: #01a27c;
+  }
   &.ant-btn-primary {
-    background-color: $button-primary-bg-color;
+    background-color: #01a27c;
     color: $button-primary-text-color;
-    border-color: $button-primary-border-color;
-    border-radius: $button-primary-border-radius;
+    border-color: #01a27c;
+    border-radius: $button-default-border-radius;
+    &:hover {
+      background-color: #01a27c !important;
+    }
+  }
+  &.ant-btn-variant-text {
+    background-color: #fff;
+    color: #000;
+    border-color: #000;
+    border-radius: $button-default-border-radius;
   }
 
   &::before {
