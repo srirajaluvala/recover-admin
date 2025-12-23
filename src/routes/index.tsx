@@ -10,6 +10,7 @@ import AuthWrapper from 'src/views/Auth/AuthWrapper'
 import LoginForm from 'src/views/Auth/LoginForm'
 import Home from 'src/views/Home'
 import ForgotPassword from 'src/views/Auth/ForgotPassword'
+import DashboardPage from 'src/views/DashboardPage'
 const { AUTH, APP_COMPONENTS } = AppRoutes
 const { LOGIN, FORGOT_PASSWORD } = AUTH
 
@@ -52,6 +53,10 @@ const AppRouter = () => {
           ],
         },
       ],
+    },
+    {
+      element: <PublicRoute />,
+      children: [{ path: AppRoutes.HOME, element: <DashboardPage /> }],
     },
     {
       element: <PrivateRoute />,
